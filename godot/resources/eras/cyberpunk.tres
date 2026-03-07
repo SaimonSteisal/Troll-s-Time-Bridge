@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="EraConfig" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://resources/EraConfig.gd" id="1_5r40f"]
+
+[resource]
+script = ExtResource("1_5r40f")
+era_id = &"cyberpunk"
+display_name = "Cyberpunk Era"
+chapter = 3
+stage = 1
+background_color = Color(0.0784314, 0.101961, 0.172549, 1)

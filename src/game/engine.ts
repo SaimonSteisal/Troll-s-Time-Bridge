@@ -158,10 +158,10 @@ export class GameEngine {
         this.onStateChange(this.state);
 
         requestAnimationFrame(this.loop);
-    } catch (e: any) {
+    } catch (e: unknown) {
         console.error("Game Loop Error:", e);
         this.running = false;
-        this.state.message = `CRITICAL ERROR: ${e.message}`;
+        this.state.message = `CRITICAL ERROR: ${e instanceof Error ? e.message : "Unknown error"}`;
         this.renderer.render(this.state); // Try to render the error message
         this.onStateChange(this.state);
     }

@@ -1,4 +1,4 @@
-[gd_scene load_steps=11 format=3 uid="uid://c53txgag4xv4"]
+[gd_scene load_steps=12 format=3 uid="uid://c53txgag4xv4"]
 
 [ext_resource type="Script" path="res://scripts/core/GameRoot.gd" id="1_u8ebc"]
 [ext_resource type="PackedScene" path="res://scenes/entities/TrollPlayer.tscn" id="2_f01wg"]
@@ -8,6 +8,7 @@
 [ext_resource type="Resource" path="res://resources/eras/medieval.tres" id="6_mydut"]
 [ext_resource type="Resource" path="res://resources/eras/industrial.tres" id="7_kgypm"]
 [ext_resource type="Resource" path="res://resources/eras/cyberpunk.tres" id="8_8lx8s"]
+[ext_resource type="Script" path="res://scripts/ui/HUD.gd" id="9_3phdc"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_3j4pc"]
 bg_color = Color(0.133333, 0.133333, 0.145098, 0.85)
@@ -24,6 +25,7 @@ font_color = Color(0.937255, 0.937255, 0.937255, 1)
 script = ExtResource("1_u8ebc")
 world_root = NodePath("World")
 pause_menu = NodePath("UI/PauseMenu")
+hud = NodePath("UI/HUD")
 player = NodePath("World/TrollPlayer")
 portal = NodePath("World/TimePortal")
 joystick = NodePath("UI/VirtualJoystick")
@@ -39,6 +41,82 @@ position = Vector2(240, 240)
 position = Vector2(460, 240)
 
 [node name="UI" type="CanvasLayer" parent="."]
+
+[node name="HUD" type="Panel" parent="UI"]
+anchors_preset = 3
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 0.0
+anchor_bottom = 0.0
+offset_left = 14.0
+offset_top = 14.0
+offset_right = 310.0
+offset_bottom = 156.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_3j4pc")
+script = ExtResource("9_3phdc")
+
+[node name="GoatsLabel" type="Label" parent="UI/HUD"]
+offset_left = 16.0
+offset_top = 12.0
+offset_right = 84.0
+offset_bottom = 36.0
+text = "Goats:"
+
+[node name="GoatsValue" type="Label" parent="UI/HUD"]
+unique_name_in_owner = true
+offset_left = 96.0
+offset_top = 12.0
+offset_right = 170.0
+offset_bottom = 36.0
+text = "0"
+
+[node name="BridgeLabel" type="Label" parent="UI/HUD"]
+offset_left = 16.0
+offset_top = 42.0
+offset_right = 84.0
+offset_bottom = 66.0
+text = "Bridge:"
+
+[node name="BridgeValue" type="Label" parent="UI/HUD"]
+unique_name_in_owner = true
+offset_left = 96.0
+offset_top = 42.0
+offset_right = 170.0
+offset_bottom = 66.0
+text = "1 / 3"
+
+[node name="EraLabel" type="Label" parent="UI/HUD"]
+offset_left = 16.0
+offset_top = 72.0
+offset_right = 84.0
+offset_bottom = 96.0
+text = "Era:"
+
+[node name="EraValue" type="Label" parent="UI/HUD"]
+unique_name_in_owner = true
+offset_left = 96.0
+offset_top = 72.0
+offset_right = 260.0
+offset_bottom = 96.0
+text = "Medieval"
+
+[node name="HPBar" type="ProgressBar" parent="UI/HUD"]
+unique_name_in_owner = true
+offset_left = 16.0
+offset_top = 106.0
+offset_right = 216.0
+offset_bottom = 130.0
+max_value = 20.0
+value = 20.0
+show_percentage = false
+
+[node name="HPValue" type="Label" parent="UI/HUD"]
+unique_name_in_owner = true
+offset_left = 224.0
+offset_top = 108.0
+offset_right = 286.0
+offset_bottom = 130.0
+text = "20 / 20"
 
 [node name="PauseMenu" type="Panel" parent="UI"]
 visible = false

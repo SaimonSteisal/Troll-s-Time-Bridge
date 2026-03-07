@@ -8,6 +8,14 @@ export interface SaveData {
   timestamp: number;
 }
 
+export interface SaveSlotInfo {
+  timestamp: number;
+  chapter: number;
+  stage: number;
+  goats: number;
+  era: string;
+}
+
 export class SaveManager {
   static saveGame(slot: number, state: GameState) {
     const data: SaveData = {
@@ -33,7 +41,7 @@ export class SaveManager {
     localStorage.removeItem(`${SAVE_PREFIX}${slot}`);
   }
 
-  static getSlotInfo(slot: number) {
+  static getSlotInfo(slot: number): SaveSlotInfo | null {
     const data = this.loadGame(slot);
     if (!data) return null;
     return {

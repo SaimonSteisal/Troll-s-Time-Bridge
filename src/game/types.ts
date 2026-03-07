@@ -51,12 +51,6 @@ export interface Player extends Entity {
   };
 }
 
-
-export interface AnimatedEntity extends Entity {
-  iframes?: number;
-  attackCooldown?: number;
-}
-
 export interface LevelInfo {
   chapter: number;
   stage: number;

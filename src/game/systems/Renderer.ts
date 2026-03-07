@@ -1,4 +1,4 @@
-import { AnimatedEntity, Entity, GameState, Vector2, Particle, LevelTheme } from '../types';
+import { Entity, GameState, Vector2, Particle, LevelTheme } from '../types';
 
 const TILE_SIZE = 48;
 
@@ -140,12 +140,6 @@ export class Renderer {
     }
   }
 
-
-
-  private asAnimatedEntity(entity: Entity): AnimatedEntity {
-    return entity as AnimatedEntity;
-  }
-
   private renderEntity(entity: Entity) {
     const ctx = this.ctx;
     const x = entity.pos.x * TILE_SIZE;
@@ -162,14 +156,13 @@ export class Renderer {
     ctx.fill();
 
     // Damage Flash Effect
-    const animatedEntity = this.asAnimatedEntity(entity);
-    const isHit = (entity.hitTimer && entity.hitTimer > 0) || (entity.type === 'player' && (animatedEntity.iframes ?? 0) > 0 && Math.floor(performance.now() / 50) % 2 === 0);
+    const isHit = (entity.hitTimer && entity.hitTimer > 0) || (entity.type === 'player' && (entity as any).iframes > 0 && Math.floor(performance.now() / 50) % 2 === 0);
     
     if (isHit && entity.type !== 'player') {
         ctx.globalCompositeOperation = 'source-atop';
     }
     
-    if (entity.type === 'player' && (animatedEntity.iframes ?? 0) > 0) {
+    if (entity.type === 'player' && (entity as any).iframes > 0) {
         ctx.globalAlpha = 0.6; // Ghostly when hit
     }
 
@@ -187,7 +180,7 @@ export class Renderer {
         const isMoving = entity.velocity && (Math.abs(entity.velocity.x) > 0.1 || Math.abs(entity.velocity.y) > 0.1);
         
         if (entity.type === 'player') {
-            if ((animatedEntity.attackCooldown ?? 0) > 0.2) {
+            if ((entity as any).attackCooldown > 0.2) {
                 row = 2; // Attack
                 col = Math.floor(now / 100) % 4;
             } else if (isMoving) {
@@ -214,7 +207,7 @@ export class Renderer {
         }
         
         // Attack Range Indicator (Debug/Visual)
-        if (entity.type === 'player' && (animatedEntity.attackCooldown ?? 0) > 0) {
+        if (entity.type === 'player' && (entity as any).attackCooldown > 0) {
              ctx.fillStyle = 'rgba(255, 255, 255, 0.2)';
              ctx.beginPath();
              ctx.arc(size * 0.5, 0, size * 1.5, -Math.PI/2, Math.PI/2);

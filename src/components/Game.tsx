@@ -65,9 +65,9 @@ export default function Game() {
 
             setLoadingProgress(100);
             setIsLoading(false);
-        } catch (e: unknown) {
+        } catch (e: any) {
             console.error("Failed to start game engine:", e);
-            addLog(`ERROR: ${e instanceof Error ? e.message : 'Unknown error'}`);
+            addLog(`ERROR: ${e.message}`);
             // alert("Failed to start game. Check logs."); // Removed alert to prevent blocking
             
             // Keep loading screen visible for 5 seconds to show error

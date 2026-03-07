@@ -1,19 +1,14 @@
 import React, { useEffect, useState } from 'react';
 import { motion } from 'motion/react';
-import { SaveManager, SaveSlotInfo } from '../game/saveManager';
+import { SaveManager } from '../game/saveManager';
 
 interface MainMenuProps {
   onStart: (slot: number) => void;
 }
 
-interface SlotEntry {
-  id: number;
-  info: SaveSlotInfo | null;
-}
-
 export const MainMenu: React.FC<MainMenuProps> = ({ onStart }) => {
   const [view, setView] = useState<'main' | 'slots' | 'settings'>('main');
-  const [slots, setSlots] = useState<SlotEntry[]>([]);
+  const [slots, setSlots] = useState<any[]>([]);
 
   useEffect(() => {
     // Load slots info

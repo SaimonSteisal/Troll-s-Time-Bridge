@@ -3,6 +3,7 @@ class_name GameRoot
 
 @export var world_root: Node2D
 @export var pause_menu: Control
+@export var hud: HUD
 @export var player: TrollPlayer
 @export var portal: TimePortal
 @export var joystick: VirtualJoystick
@@ -18,6 +19,7 @@ func _ready() -> void:
 
 	if player:
 		player.goat_stolen.connect(on_goat_stolen)
+		player.cheese_eaten.connect(_on_cheese_eaten)
 	if portal:
 		portal.portal_entered.connect(on_portal_entered)
 	if joystick and player:
@@ -29,6 +31,9 @@ func _ready() -> void:
 		apply_era(default_era.era_id)
 	else:
 		GameManager.set_era(&"medieval")
+
+	if hud != null:
+		hud.sync_from_manager()
 
 func _build_era_map() -> void:
 	_era_map.clear()
@@ -53,6 +58,9 @@ func on_goat_stolen(amount: int) -> void:
 
 func on_bridge_cleared() -> void:
 	GameManager.advance_bridge()
+
+func _on_cheese_eaten(_heal_amount: float, _size_gain: float) -> void:
+	on_bridge_cleared()
 
 func on_portal_entered(next_era_id: StringName) -> void:
 	GameManager.current_bridge = GameManager.MIN_BRIDGE

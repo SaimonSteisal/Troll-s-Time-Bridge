@@ -1,0 +1,69 @@
+[gd_scene load_steps=11 format=3 uid="uid://c53txgag4xv4"]
+
+[ext_resource type="Script" path="res://scripts/core/GameRoot.gd" id="1_u8ebc"]
+[ext_resource type="PackedScene" path="res://scenes/entities/TrollPlayer.tscn" id="2_f01wg"]
+[ext_resource type="PackedScene" path="res://scenes/world/TimePortal.tscn" id="3_wsb1x"]
+[ext_resource type="PackedScene" path="res://scenes/ui/controls/VirtualJoystick.tscn" id="4_0e72v"]
+[ext_resource type="PackedScene" path="res://scenes/ui/controls/TouchAttackButton.tscn" id="5_gho0r"]
+[ext_resource type="Resource" path="res://resources/eras/medieval.tres" id="6_mydut"]
+[ext_resource type="Resource" path="res://resources/eras/industrial.tres" id="7_kgypm"]
+[ext_resource type="Resource" path="res://resources/eras/cyberpunk.tres" id="8_8lx8s"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_3j4pc"]
+bg_color = Color(0.133333, 0.133333, 0.145098, 0.85)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="LabelSettings" id="LabelSettings_cpbtx"]
+font_size = 28
+font_color = Color(0.937255, 0.937255, 0.937255, 1)
+
+[node name="GameRoot" type="Node2D"]
+script = ExtResource("1_u8ebc")
+world_root = NodePath("World")
+pause_menu = NodePath("UI/PauseMenu")
+player = NodePath("World/TrollPlayer")
+portal = NodePath("World/TimePortal")
+joystick = NodePath("UI/VirtualJoystick")
+attack_button = NodePath("UI/TouchAttackButton")
+default_era = ExtResource("6_mydut")
+
+[node name="World" type="Node2D" parent="."]
+
+[node name="TrollPlayer" parent="World" instance=ExtResource("2_f01wg")]
+position = Vector2(240, 240)
+
+[node name="TimePortal" parent="World" instance=ExtResource("3_wsb1x")]
+position = Vector2(460, 240)
+
+[node name="UI" type="CanvasLayer" parent="."]
+
+[node name="PauseMenu" type="Panel" parent="UI"]
+visible = false
+offset_left = 248.0
+offset_top = 132.0
+offset_right = 551.0
+offset_bottom = 250.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_3j4pc")
+
+[node name="PauseLabel" type="Label" parent="UI/PauseMenu"]
+offset_left = 97.0
+offset_top = 40.0
+offset_right = 213.0
+offset_bottom = 80.0
+text = "PAUSED"
+label_settings = SubResource("LabelSettings_cpbtx")
+
+[node name="VirtualJoystick" parent="UI" instance=ExtResource("4_0e72v")]
+offset_left = 24.0
+offset_top = 350.0
+offset_right = 156.0
+offset_bottom = 482.0
+
+[node name="TouchAttackButton" parent="UI" instance=ExtResource("5_gho0r")]
+offset_left = 687.0
+offset_top = 368.0
+offset_right = 799.0
+offset_bottom = 480.0

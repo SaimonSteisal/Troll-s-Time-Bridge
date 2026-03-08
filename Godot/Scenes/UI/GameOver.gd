@@ -1,0 +1,30 @@
+extends CanvasLayer
+
+@onready var restart_button: Button = $Control/VBoxContainer/RestartButton
+@onready var quit_button: Button = $Control/VBoxContainer/QuitButton
+@onready var message_label: Label = $Control/VBoxContainer/MessageLabel
+
+func _ready():
+	visible = false
+	restart_button.pressed.connect(_on_restart_pressed)
+	quit_button.pressed.connect(_on_quit_pressed)
+	
+	GameManager.connect("player_died", _on_player_died)
+
+func _on_player_died():
+	visible = true
+	message_label.text = "YOU DIED\nLost %d Goats" % [GameManager.goats / 2]
+	GameManager.goats /= 2 # Penalty
+	GameManager.save_game()
+	
+	get_tree().paused = true
+	restart_button.grab_focus()
+
+func _on_restart_pressed():
+	get_tree().paused = false
+	GameManager.reset_run()
+	get_tree().reload_current_scene()
+
+func _on_quit_pressed():
+	get_tree().paused = false
+	get_tree().change_scene_to_file("res://Scenes/UI/MainMenu.tscn")

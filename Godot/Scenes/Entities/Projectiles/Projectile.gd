@@ -7,19 +7,19 @@ class_name Projectile
 
 var direction: Vector2 = Vector2.ZERO
 
-func _ready():
-	# Auto-destroy after lifetime
-	var timer = Timer.new()
+func _ready() -> void:
+	body_entered.connect(_on_body_entered)
+	var timer := Timer.new()
 	timer.wait_time = lifetime
 	timer.one_shot = true
-	timer.connect("timeout", queue_free)
+	timer.timeout.connect(queue_free)
 	add_child(timer)
 	timer.start()
 
-func _physics_process(delta: float):
+func _physics_process(delta: float) -> void:
 	position += direction * speed * delta
 
-func _on_body_entered(body: Node2D):
+func _on_body_entered(body: Node2D) -> void:
 	if body.is_in_group("player"):
 		if body.has_method("take_damage"):
 			body.take_damage(damage)

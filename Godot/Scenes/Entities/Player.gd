@@ -19,7 +19,7 @@ var aim_dir: Vector2 = Vector2.RIGHT
 
 func _ready():
 	# Инициализация из глобального состояния
-	scale = Vector2.ONE * GameManager.player_stats.min_size
+	scale = Vector2.ONE * float(GameManager.player_stats["min_size"])
 	# Подписка на изменение сыра для роста
 	GameManager.cheese_changed.connect(_on_cheese_collected)
 	
@@ -92,7 +92,7 @@ func perform_attack():
 	for body in bodies:
 		if body.has_method("take_damage"):
 			# Урон зависит от размера и силы
-			var damage = 2 * scale.x * GameManager.player_stats.strength
+			var damage: int = int(round(2.0 * scale.x * float(GameManager.player_stats["strength"])))
 			body.take_damage(damage)
 		
 		# Разрушение стен
@@ -114,7 +114,7 @@ func _update_cooldowns(delta: float):
 
 func _on_cheese_collected(_new_amount: int):
 	# Логика роста: каждые 5 сыров +0.1 к размеру
-	var target_scale = min(GameManager.player_stats.max_size, scale.x + 0.1)
+	var target_scale = min(float(GameManager.player_stats["max_size"]), scale.x + 0.1)
 	
 	if scale.x != target_scale:
 		var tween = create_tween()
@@ -168,11 +168,11 @@ func _screen_shake(intensity: float):
 
 func take_damage(amount: int):
 	GameManager.current_hp -= amount
-	health_changed.emit(GameManager.current_hp, GameManager.player_stats.max_hp)
+	health_changed.emit(GameManager.current_hp, int(GameManager.player_stats["max_hp"]))
 	
 	# Уменьшение размера при получении урона (как в оригинале)
-	if amount >= 2 and scale.x > GameManager.player_stats.min_size:
-		var target_scale = max(GameManager.player_stats.min_size, scale.x - 0.5)
+	if amount >= 2 and scale.x > float(GameManager.player_stats["min_size"]):
+		var target_scale = max(float(GameManager.player_stats["min_size"]), scale.x - 0.5)
 		var tween = create_tween()
 		tween.tween_property(self, "scale", Vector2.ONE * target_scale, 0.2)
 	

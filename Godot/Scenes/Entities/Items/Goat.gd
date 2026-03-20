@@ -13,6 +13,6 @@ func _collect(player: Node2D) -> void:
 	var cheese := CHEESE_SCENE.instantiate() as Node2D
 	if cheese != null:
 		cheese.global_position = global_position
-		get_parent().add_child(cheese)
+		get_parent().call_deferred("add_child", cheese)
 
 	super._collect(player)

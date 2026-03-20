@@ -26,7 +26,7 @@ func _generate_current_level() -> void:
 		hud.show_message("Bridge %d - Stage %d" % [GameManager.current_bridge, GameManager.current_stage], 1.5)
 
 func _on_level_completed() -> void:
-	_generate_current_level()
+	call_deferred("_generate_current_level")
 
 func _on_player_died() -> void:
 	for child: Node in entities_container.get_children():

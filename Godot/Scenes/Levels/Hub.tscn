@@ -1,4 +1,4 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene load_steps=8 format=3]
 
 [ext_resource type="Script" path="res://Godot/Scenes/Levels/Hub.gd" id="1_hub"]
 [ext_resource type="PackedScene" path="res://Godot/Scenes/Entities/Player.tscn" id="2_player"]
@@ -6,6 +6,8 @@
 [ext_resource type="PackedScene" path="res://Godot/Scenes/UI/VirtualJoystick.tscn" id="4_joystick"]
 [ext_resource type="PackedScene" path="res://Godot/Scenes/UI/PauseMenu.tscn" id="5_pause"]
 [ext_resource type="PackedScene" path="res://Godot/Scenes/UI/GameOver.tscn" id="6_gameover"]
+[ext_resource type="PackedScene" path="res://Godot/Scenes/UI/DebugOverlay.tscn" id="7_debug"]
+[ext_resource type="Script" path="res://Godot/Scripts/LevelBoundaryBuilder.gd" id="8_boundaries"]
 
 [node name="Hub" type="Node2D"]
 script = ExtResource("1_hub")
@@ -15,6 +17,9 @@ format = 2
 
 [node name="Entities" type="Node2D" parent="."]
 
+[node name="LevelBoundaries" type="Node2D" parent="."]
+script = ExtResource("8_boundaries")
+
 [node name="Player" parent="." instance=ExtResource("2_player")]
 position = Vector2(480, 480)
 
@@ -23,6 +28,9 @@ position = Vector2(480, 480)
 [node name="HUD" parent="CanvasLayer" instance=ExtResource("3_hud")]
 
 [node name="VirtualJoystick" parent="CanvasLayer" instance=ExtResource("4_joystick")]
+
+[node name="DebugOverlay" parent="CanvasLayer" instance=ExtResource("7_debug")]
+tracked_player_path = NodePath("../../Player")
 
 [node name="PauseMenu" parent="." instance=ExtResource("5_pause")]
 

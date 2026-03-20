@@ -1,0 +1,58 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://Godot/Scenes/UI/DebugOverlay.gd" id="1_debug"]
+
+[node name="DebugOverlay" type="CanvasLayer"]
+visible = false
+script = ExtResource("1_debug")
+
+[node name="MarginContainer" type="MarginContainer" parent="."]
+layout_mode = 1
+anchors_preset = 0
+offset_left = 16.0
+offset_top = 16.0
+offset_right = 396.0
+offset_bottom = 320.0
+theme_override_constants/margin_left = 12
+theme_override_constants/margin_top = 12
+theme_override_constants/margin_right = 12
+theme_override_constants/margin_bottom = 12
+
+[node name="Panel" type="PanelContainer" parent="MarginContainer"]
+layout_mode = 2
+
+[node name="VBoxContainer" type="VBoxContainer" parent="MarginContainer/Panel"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="FpsLabel" type="Label" parent="MarginContainer/Panel/VBoxContainer"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "FPS: 0"
+
+[node name="PlayerPositionLabel" type="Label" parent="MarginContainer/Panel/VBoxContainer"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Player: (0, 0)"
+
+[node name="GameStateLabel" type="Label" parent="MarginContainer/Panel/VBoxContainer"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "State: MAIN_MENU"
+
+[node name="TotalGoatsLabel" type="Label" parent="MarginContainer/Panel/VBoxContainer"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Goats: 0 | Total: 0"
+
+[node name="LogTitleLabel" type="Label" parent="MarginContainer/Panel/VBoxContainer"]
+layout_mode = 2
+text = "Event Log"
+
+[node name="EventLogLabel" type="RichTextLabel" parent="MarginContainer/Panel/VBoxContainer"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(360, 180)
+layout_mode = 2
+bbcode_enabled = false
+scroll_active = true
+fit_content = false

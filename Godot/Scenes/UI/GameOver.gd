@@ -12,18 +12,15 @@ func _ready() -> void:
 
 func _on_player_died() -> void:
 	visible = true
-	var lost_goats: int = int(floor(float(GameManager.goats) / 2.0))
-	message_label.text = "YOU DIED\nLost %d Goats" % [lost_goats]
-	GameManager.goats = lost_goats
-	GameManager.save_game()
-	get_tree().paused = true
-	restart_button.grab_focus()
+	message_label.text = "YOU DIED\nReturning to Hub..."
+	var timer: SceneTreeTimer = get_tree().create_timer(1.25)
+	timer.timeout.connect(_hide_overlay)
+
+func _hide_overlay() -> void:
+	visible = false
 
 func _on_restart_pressed() -> void:
-	get_tree().paused = false
-	GameManager.reset_run()
-	get_tree().reload_current_scene()
+	GameManager.go_to_hub()
 
 func _on_quit_pressed() -> void:
-	get_tree().paused = false
-	get_tree().change_scene_to_file("res://Godot/Scenes/UI/MainMenu.tscn")
+	GameManager.go_to_main_menu()

@@ -67,6 +67,9 @@ func next_level() -> void:
 	stage_changed.emit(current_bridge, current_stage)
 	level_completed.emit()
 
+func trigger_player_died() -> void:
+	player_died.emit()
+
 func _advance_era() -> void:
 	current_era_index += 1
 	if current_era_index >= eras.size():

@@ -11,6 +11,7 @@ signal health_changed(new_hp: int, max_hp: int)
 var attack_cooldown: float = 0.0
 var facing_right: bool = true
 var aim_dir: Vector2 = Vector2.RIGHT
+var _was_attack_mouse_pressed: bool = false
 
 @onready var sprite: Sprite2D = $Sprite2D
 @onready var collision_shape: CollisionShape2D = $CollisionShape2D
@@ -50,9 +51,15 @@ func _handle_movement() -> void:
 			_apply_aim_direction((mouse_pos - global_position).normalized())
 
 func _handle_attack() -> void:
-	var is_attack_requested: bool = Input.is_action_just_pressed("attack") or Input.is_mouse_button_just_pressed(MOUSE_BUTTON_LEFT)
+	var is_attack_requested: bool = Input.is_action_just_pressed("attack") or _consume_mouse_attack_press()
 	if is_attack_requested and attack_cooldown <= 0.0:
 		perform_attack()
+
+func _consume_mouse_attack_press() -> bool:
+	var is_mouse_pressed: bool = Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT)
+	var is_new_press: bool = is_mouse_pressed and not _was_attack_mouse_pressed
+	_was_attack_mouse_pressed = is_mouse_pressed
+	return is_new_press
 
 func _apply_aim_direction(direction: Vector2) -> void:
 	if direction == Vector2.ZERO:
@@ -154,7 +161,7 @@ func take_damage(amount: int) -> void:
 		tween.tween_property(self, "scale", Vector2.ONE * target_scale, 0.18)
 
 	if GameManager.current_hp <= 0:
-		GameManager.player_died.emit()
+		GameManager.trigger_player_died()
 		queue_free()
 
 func _on_game_manager_health_changed(new_hp: int, max_hp: int) -> void:

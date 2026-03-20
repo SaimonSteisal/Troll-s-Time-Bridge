@@ -116,7 +116,7 @@ func _collect_spawn_cells(room_size: int, blocked_cells: Dictionary, reserved_ce
 	cells.shuffle()
 	return cells
 
-func _spawn_entities_from_cells(spawn_cells: Array[Vector2i], tile_size: int, room_size: int, portal_cell: Vector2i) -> void:
+func _spawn_entities_from_cells(spawn_cells: Array[Vector2i], tile_size: int, _room_size: int, portal_cell: Vector2i) -> void:
 	var enemy_count: int = 5 + GameManager.current_stage * 2
 	for i in range(enemy_count):
 		var spawn_cell: Vector2i = _pop_spawn_cell(spawn_cells)

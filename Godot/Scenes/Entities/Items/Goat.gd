@@ -9,10 +9,9 @@ func _ready() -> void:
 	value = 1
 
 func _collect(player: Node2D) -> void:
-	GameManager.goats += value
-	var cheese := CHEESE_SCENE.instantiate() as Node2D
+	GameManager.add_goats(value)
+	var cheese: Node2D = CHEESE_SCENE.instantiate() as Node2D
 	if cheese != null:
 		cheese.global_position = global_position
 		get_parent().call_deferred("add_child", cheese)
-
 	super._collect(player)

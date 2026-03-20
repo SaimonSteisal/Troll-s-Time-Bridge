@@ -15,8 +15,10 @@ func _input(event: InputEvent) -> void:
 		toggle_pause()
 
 func toggle_pause() -> void:
-	get_tree().paused = not get_tree().paused
-	visible = get_tree().paused
+	var tree: SceneTree = get_tree()
+	tree.paused = not tree.paused
+	visible = tree.paused
+	GameManager.set_game_state(GameManager.GameState.PAUSED if tree.paused else GameManager.GameState.IN_LEVEL)
 	if visible:
 		resume_button.grab_focus()
 
@@ -24,10 +26,9 @@ func _on_resume_pressed() -> void:
 	toggle_pause()
 
 func _on_restart_pressed() -> void:
-	toggle_pause()
-	GameManager.reset_run()
-	get_tree().reload_current_scene()
+	get_tree().paused = false
+	GameManager.go_to_hub()
 
 func _on_quit_pressed() -> void:
-	toggle_pause()
-	get_tree().change_scene_to_file("res://Godot/Scenes/UI/MainMenu.tscn")
+	get_tree().paused = false
+	GameManager.go_to_main_menu()

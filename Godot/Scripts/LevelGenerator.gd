@@ -12,6 +12,7 @@ const DEFAULT_TILE_SIZE: int = 48
 @export var tile_map: TileMap
 @export var entities_container: Node2D
 @export var player: CharacterBody2D
+@export var level_boundaries: LevelBoundaryBuilder
 
 const LAYER_GROUND: int = 0
 const LAYER_WALLS: int = 1
@@ -34,6 +35,9 @@ func _clear_level() -> void:
 func _generate_hub() -> void:
 	var tile_size: int = _get_tile_size()
 	player.position = Vector2(10, 10) * tile_size
+
+	if level_boundaries != null:
+		level_boundaries.rebuild_from_tile_bounds(Vector2i.ZERO, Vector2i(20, 20), tile_size)
 
 	for x in range(20):
 		for y in range(20):
@@ -66,6 +70,8 @@ func _generate_dungeon() -> void:
 	var start_cell: Vector2i = Vector2i(2, 2)
 	var end_cell: Vector2i = Vector2i(room_size - 2, room_size - 2)
 	var blocked_cells: Dictionary = {}
+	if level_boundaries != null:
+		level_boundaries.rebuild_from_tile_bounds(Vector2i.ZERO, Vector2i(room_size, room_size), tile_size)
 
 	for x in range(-1, room_size + 1):
 		for y in range(-1, room_size + 1):

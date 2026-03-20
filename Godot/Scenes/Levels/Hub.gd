@@ -1,22 +1,25 @@
 extends Node2D
 
+const LEVEL_GENERATOR_SCRIPT: GDScript = preload("res://Godot/Scripts/LevelGenerator.gd")
+
 @onready var tile_map: TileMap = $TileMap
 @onready var entities_container: Node2D = $Entities
 @onready var player: CharacterBody2D = $Player
 @onready var hud: CanvasLayer = $CanvasLayer/HUD
+@onready var level_boundaries: LevelBoundaryBuilder = $LevelBoundaries
 
-var level_generator: Node
+var level_generator: Node = null
 
 func _ready() -> void:
+	GameManager.set_game_state(GameManager.GameState.HUB if GameManager.current_stage == 1 else GameManager.GameState.IN_LEVEL)
 	GameManager.level_completed.connect(_on_level_completed)
 	GameManager.player_died.connect(_on_player_died)
-
-	level_generator = preload("res://Godot/Scripts/LevelGenerator.gd").new()
+	level_generator = LEVEL_GENERATOR_SCRIPT.new()
 	add_child(level_generator)
 	level_generator.tile_map = tile_map
 	level_generator.entities_container = entities_container
 	level_generator.player = player
-
+	level_generator.level_boundaries = level_boundaries
 	_generate_current_level()
 
 func _generate_current_level() -> void:

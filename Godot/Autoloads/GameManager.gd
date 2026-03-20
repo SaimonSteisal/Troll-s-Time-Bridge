@@ -83,6 +83,6 @@ func load_game():
 	player_stats = data.get("player_stats", player_stats)
 
 func reset_run():
-	current_hp = player_stats.max_hp
+	current_hp = int(player_stats["max_hp"])
 	current_cheese = 0
 	# Козы сохраняются (Roguelite механика)

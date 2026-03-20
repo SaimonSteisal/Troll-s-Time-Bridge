@@ -4,27 +4,26 @@ extends CanvasLayer
 @onready var quit_button: Button = $Control/VBoxContainer/QuitButton
 @onready var message_label: Label = $Control/VBoxContainer/MessageLabel
 
-func _ready():
+func _ready() -> void:
 	visible = false
 	restart_button.pressed.connect(_on_restart_pressed)
 	quit_button.pressed.connect(_on_quit_pressed)
-	
-	GameManager.connect("player_died", _on_player_died)
+	GameManager.player_died.connect(_on_player_died)
 
-func _on_player_died():
+func _on_player_died() -> void:
 	visible = true
-	message_label.text = "YOU DIED\nLost %d Goats" % [GameManager.goats / 2]
-	GameManager.goats /= 2 # Penalty
+	var lost_goats: int = GameManager.goats / 2
+	message_label.text = "YOU DIED\nLost %d Goats" % [lost_goats]
+	GameManager.goats = lost_goats
 	GameManager.save_game()
-	
 	get_tree().paused = true
 	restart_button.grab_focus()
 
-func _on_restart_pressed():
+func _on_restart_pressed() -> void:
 	get_tree().paused = false
 	GameManager.reset_run()
 	get_tree().reload_current_scene()
 
-func _on_quit_pressed():
+func _on_quit_pressed() -> void:
 	get_tree().paused = false
-	get_tree().change_scene_to_file("res://Scenes/UI/MainMenu.tscn")
+	get_tree().change_scene_to_file("res://Godot/Scenes/UI/MainMenu.tscn")

@@ -35,6 +35,11 @@ value = 100.0
 nine_patch_stretch = true
 tint_progress = Color(0.937255, 0.266667, 0.266667, 1)
 
+[node name="HealthValueLabel" type="Label" parent="Control/MarginContainer/VBoxContainer"]
+layout_mode = 2
+text = "HP 0 / 0 (0%)"
+
+
 [node name="MarginContainer2" type="MarginContainer" parent="Control"]
 layout_mode = 1
 anchors_preset = 1

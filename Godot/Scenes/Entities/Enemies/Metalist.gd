@@ -1,7 +1,7 @@
 extends Enemy
 class_name Metalist
 
-@export var projectile_scene: PackedScene = preload("res://Scenes/Entities/Projectiles/Note.tscn")
+@export var projectile_scene: PackedScene = preload("res://Godot/Scenes/Entities/Projectiles/Note.tscn")
 @export var shoot_range: float = 300.0
 @export var shoot_cooldown: float = 1.0
 
@@ -14,10 +14,6 @@ func _ready():
 	damage = 2
 	aggro_range = 500.0
 	attack_range = 40.0
-	
-	# Load sprite if not set in scene
-	if not sprite.texture:
-		sprite.texture = preload("res://Assets/Sprites/metalist.png") # Placeholder path
 
 func _behavior(delta: float, dist: float):
 	if dist < aggro_range:

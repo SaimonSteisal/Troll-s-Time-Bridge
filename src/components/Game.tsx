@@ -214,33 +214,10 @@ export default function Game() {
       </div>
       
       <div className="absolute bottom-8 right-8 z-20 md:hidden">
-        <button
-          className="w-24 h-24 bg-red-600/80 rounded-full border-4 border-red-400/50 shadow-lg active:scale-95 transition-transform flex items-center justify-center backdrop-blur-sm touch-none select-none"
-          onPointerDown={(e) => {
-            e.preventDefault();
-            e.stopPropagation();
-            engineRef.current?.input.setVirtualAttack(true);
-            // Haptic feedback if available
-            if (navigator.vibrate) navigator.vibrate(20);
-          }}
-          onPointerUp={(e) => {
-            e.preventDefault();
-            e.stopPropagation();
-            engineRef.current?.input.setVirtualAttack(false);
-          }}
-          onPointerLeave={(e) => {
-            e.preventDefault();
-            e.stopPropagation();
-            engineRef.current?.input.setVirtualAttack(false);
-          }}
-          onPointerCancel={(e) => {
-            e.preventDefault();
-            e.stopPropagation();
-            engineRef.current?.input.setVirtualAttack(false);
-          }}
-        >
-          <span className="text-4xl pointer-events-none">⚔️</span>
-        </button>
+        <VirtualJoystick 
+          color="bg-red-500/80" 
+          onMove={(x, y) => engineRef.current?.input.setVirtualAim(x, y)} 
+        />
       </div>
 
       {/* Pause Menu Overlay */}
@@ -274,6 +251,65 @@ export default function Game() {
                         QUIT TO MENU
                     </button>
                 </div>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Level Select Overlay */}
+      <AnimatePresence>
+        {gameState?.status === 'level_select' && (
+          <motion.div 
+            initial={{ opacity: 0, backdropFilter: "blur(0px)" }} 
+            animate={{ opacity: 1, backdropFilter: "blur(5px)" }} 
+            className="absolute inset-0 bg-black/80 flex flex-col items-center justify-center z-50"
+          >
+            <div className="bg-stone-900/90 p-8 rounded-xl border border-white/10 shadow-2xl w-full max-w-2xl text-center">
+                <h2 className="text-4xl font-bold text-blue-500 mb-8 font-serif">TIME BRIDGE</h2>
+                
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
+                    {[1, 2, 3].map(chapter => (
+                        <div key={chapter} className="flex flex-col gap-2">
+                            <h3 className="text-xl font-bold text-stone-300">Chapter {chapter}</h3>
+                            <div className="flex flex-col gap-2">
+                                {[1, 2, 3].map(stage => {
+                                    // Simple unlock logic: can only jump to chapters/stages you've reached or earlier
+                                    const isUnlocked = chapter < (gameState.level.chapter || 1) || 
+                                                       (chapter === (gameState.level.chapter || 1) && stage <= (gameState.level.stage || 1));
+                                    return (
+                                        <button 
+                                            key={stage}
+                                            disabled={!isUnlocked}
+                                            onPointerDown={(e) => { 
+                                                e.preventDefault(); 
+                                                engineRef.current?.jumpToLevel(chapter, stage); 
+                                            }}
+                                            className={`px-4 py-2 rounded font-bold touch-none select-none transition-colors ${
+                                                isUnlocked 
+                                                ? 'bg-blue-900/50 hover:bg-blue-800/50 text-blue-200 border border-blue-500/30' 
+                                                : 'bg-stone-800/50 text-stone-600 border border-stone-700/30 cursor-not-allowed'
+                                            }`}
+                                        >
+                                            Stage {stage}
+                                        </button>
+                                    );
+                                })}
+                            </div>
+                        </div>
+                    ))}
+                </div>
+
+                <button 
+                    onPointerDown={(e) => { 
+                        e.preventDefault(); 
+                        if (engineRef.current) {
+                            engineRef.current.state.status = 'playing';
+                        }
+                    }}
+                    className="px-8 py-3 bg-stone-700 hover:bg-stone-600 text-white rounded font-bold touch-none select-none"
+                >
+                    CANCEL
+                </button>
             </div>
           </motion.div>
         )}
@@ -313,7 +349,7 @@ export default function Game() {
       
       {/* Controls Hint */}
       <div className="absolute bottom-4 left-1/2 -translate-x-1/2 text-white/20 text-xs pointer-events-none font-mono hidden md:block">
-        WASD to Move • SPACE to Attack • Gamepad Supported
+        WASD to Move • Mouse/Arrows to Aim/Attack • Gamepad Supported
       </div>
 
       {/* Debug Overlay */}

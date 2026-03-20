@@ -8,10 +8,6 @@ func _ready():
 	damage = 1
 	aggro_range = 400.0
 	attack_range = 40.0
-	
-	# Load sprite if not set in scene
-	if not sprite.texture:
-		sprite.texture = preload("res://Assets/Sprites/peasant.png") # Placeholder path
 
 func _behavior(delta: float, dist: float):
 	# Default behavior: Chase and Melee

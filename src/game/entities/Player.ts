@@ -40,9 +40,21 @@ export class PlayerController {
             this.engine.input.pausePressed = false;
         }
 
-        // Update facing
+        // Update facing and aimDir
         if (input.move.x < -0.1) player.facing = 'left';
         if (input.move.x > 0.1) player.facing = 'right';
+
+        if (input.aim) {
+            player.aimDir = { ...input.aim };
+            if (input.aim.x < -0.1) player.facing = 'left';
+            if (input.aim.x > 0.1) player.facing = 'right';
+        } else if (input.move.x !== 0 || input.move.y !== 0) {
+            const len = Math.sqrt(input.move.x * input.move.x + input.move.y * input.move.y);
+            player.aimDir = {
+                x: input.move.x / len,
+                y: input.move.y / len
+            };
+        }
 
         // Attempt move X
         if (input.move.x !== 0) {
@@ -72,17 +84,20 @@ export class PlayerController {
         
         // Create attack effect
         const attackRange = player.size * 1.5;
+        const aimDir = player.aimDir || { x: player.facing === 'right' ? 1 : -1, y: 0 };
+        
         const attackCenter = {
-            x: player.pos.x + (player.facing === 'right' ? 1 : -1) * (player.size * 0.5),
-            y: player.pos.y
+            x: player.pos.x + aimDir.x * (player.size * 0.5),
+            y: player.pos.y + aimDir.y * (player.size * 0.5)
         };
 
         // Screen Shake on attack
         this.engine.state.screenShake = 5 * player.size;
 
         // Spawn attack particles (Swipe effect)
+        const baseAngle = Math.atan2(aimDir.y, aimDir.x);
         for (let i = 0; i < 10; i++) {
-            const angle = (player.facing === 'right' ? 0 : Math.PI) + (Math.random() - 0.5) * 1.5;
+            const angle = baseAngle + (Math.random() - 0.5) * 1.5;
             const speed = 2 + Math.random() * 4;
             this.engine.state.particles.push({
                 id: Math.random().toString(),
@@ -121,6 +136,8 @@ export class PlayerController {
                 } else if (entity.type === 'quest_board') {
                     this.engine.state.message = "Quest: Survive Chapter " + this.engine.state.level.chapter;
                     setTimeout(() => this.engine.state.message = undefined, 2000);
+                } else if (entity.type === 'level_select') {
+                    this.engine.state.status = 'level_select';
                 } else if (entity.hp) {
                     this.engine.damageEntity(entity, 2 * player.size * (player.strength || 1)); // Damage scales with size and strength
                     this.engine.state.screenShake += 3; // Shake on hit

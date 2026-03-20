@@ -83,6 +83,11 @@ export class LevelGenerator {
         id: 'quest_board', type: 'quest_board', pos: { x: 12, y: 8 }, size: 1.5, color: '#d4d4d8', sprite: '📜', isSolid: true
     });
 
+    // Level Select Shrine
+    state.entities.push({
+        id: 'level_select', type: 'level_select', pos: { x: 10, y: 4 }, size: 1.5, color: '#3b82f6', sprite: '🗺️', isSolid: true
+    });
+
     // Portal to Adventure
     state.entities.push({
       id: 'portal', type: 'portal', pos: { x: 10, y: 15 }, size: 2, color: '#a855f7', sprite: '🌀', isSolid: false
@@ -140,16 +145,43 @@ export class LevelGenerator {
     // Enemies
     const enemyCount = 5 + state.level.stage * 2;
     for (let i = 0; i < enemyCount; i++) {
-      const isMetal = state.level.stage > 1 && Math.random() > 0.6;
+      const rand = Math.random();
+      let type: 'peasant' | 'metalist' | 'knight' | 'archer' = 'peasant';
+      let sprite = '👨‍🌾';
+      let color = '#d97706';
+      let hp = 20;
+      let size = 1;
+
+      if (state.level.stage > 1) {
+          if (rand > 0.8) {
+              type = 'metalist';
+              sprite = '🎸';
+              color = '#000';
+              hp = 40;
+          } else if (rand > 0.6) {
+              type = 'knight';
+              sprite = '🛡️';
+              color = '#94a3b8';
+              hp = 60;
+              size = 1.2;
+          } else if (rand > 0.4) {
+              type = 'archer';
+              sprite = '🏹';
+              color = '#22c55e';
+              hp = 15;
+              size = 0.8;
+          }
+      }
+
       state.entities.push({
         id: `enemy_${i}`,
-        type: isMetal ? 'metalist' : 'peasant',
+        type: type,
         pos: { x: Math.random() * (roomSize - 4) + 2, y: Math.random() * (roomSize - 4) + 2 },
-        size: 1,
-        color: isMetal ? '#000' : '#d97706',
-        sprite: isMetal ? '🎸' : '👨‍🌾',
-        hp: isMetal ? 40 : 20,
-        maxHp: isMetal ? 40 : 20,
+        size: size,
+        color: color,
+        sprite: sprite,
+        hp: hp,
+        maxHp: hp,
         isSolid: true,
         facing: 'left'
       });

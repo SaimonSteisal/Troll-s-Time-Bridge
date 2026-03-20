@@ -2,9 +2,10 @@ import React, { useEffect, useRef, useState } from 'react';
 
 interface JoystickProps {
   onMove: (x: number, y: number) => void;
+  color?: string;
 }
 
-export function VirtualJoystick({ onMove }: JoystickProps) {
+export function VirtualJoystick({ onMove, color = 'bg-emerald-500/80' }: JoystickProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const stickRef = useRef<HTMLDivElement>(null);
   const activeRef = useRef(false);
@@ -99,7 +100,7 @@ export function VirtualJoystick({ onMove }: JoystickProps) {
     >
       <div 
         ref={stickRef}
-        className="absolute w-12 h-12 bg-emerald-500/80 rounded-full shadow-lg"
+        className={`absolute w-12 h-12 ${color} rounded-full shadow-lg`}
         style={{
           left: '50%',
           top: '50%',

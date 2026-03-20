@@ -76,6 +76,7 @@ export class GameEngine {
         iframes: 0,
         attackCooldown: 0,
         facing: 'right',
+        aimDir: { x: 1, y: 0 },
         strength: 1.0
       },
       entities: [],
@@ -328,42 +329,60 @@ export class GameEngine {
           entity.hitTimer -= dt;
       }
 
-      if (entity.type === 'peasant' || entity.type === 'metalist' || entity.type === 'boss_head') {
+      if (entity.type === 'peasant' || entity.type === 'metalist' || entity.type === 'boss_head' || entity.type === 'knight' || entity.type === 'archer') {
         const dx = player.pos.x - entity.pos.x;
         const dy = player.pos.y - entity.pos.y;
         const dist = Math.sqrt(dx*dx + dy*dy);
         
         // AI Logic
-        if (dist < 10) { // Aggro range
+        if (dist < 12) { // Aggro range
           
           if (entity.type === 'metalist' && dist > 4 && Math.random() < 0.02) {
             // Metalist shoots music notes
             this.spawnProjectile(entity.pos, { x: dx/dist, y: dy/dist });
+          } else if (entity.type === 'archer' && dist > 3 && Math.random() < 0.03) {
+            // Archer shoots arrows
+            this.spawnProjectile(entity.pos, { x: dx/dist, y: dy/dist }, '🏹', '#22c55e');
           } else if (entity.type === 'boss_head') {
              // Boss shoots fireballs
              if (Math.random() < 0.05) {
                 this.spawnProjectile(entity.pos, { x: dx/dist, y: dy/dist }, '🔥', '#ef4444');
              }
           } else {
-            // Move towards player (Peasant/Metalist)
-            const speed = (entity.type === 'metalist' ? 3 : 1.5) * dt;
-            const moveX = (dx / dist) * speed;
-            const moveY = (dy / dist) * speed;
+            // Move towards player (Peasant/Metalist/Knight)
+            let speed = (entity.type === 'metalist' ? 3 : entity.type === 'knight' ? 0.8 : 1.5) * dt;
             
-            const nextX = entity.pos.x + moveX;
-            const nextY = entity.pos.y + moveY;
-
-            if (!this.checkWallCollision({ ...entity, pos: { x: nextX, y: entity.pos.y } })) {
-              entity.pos.x = nextX;
+            // Archer tries to keep distance
+            if (entity.type === 'archer') {
+                if (dist < 4) {
+                    speed = -2.0 * dt; // Run away
+                } else if (dist > 7) {
+                    speed = 2.0 * dt; // Move closer
+                } else {
+                    speed = 0; // Stand still to shoot
+                }
             }
-            if (!this.checkWallCollision({ ...entity, pos: { x: entity.pos.x, y: nextY } })) {
-              entity.pos.y = nextY;
+
+            if (speed !== 0) {
+                const moveX = (dx / dist) * speed;
+                const moveY = (dy / dist) * speed;
+                
+                const nextX = entity.pos.x + moveX;
+                const nextY = entity.pos.y + moveY;
+
+                if (!this.checkWallCollision({ ...entity, pos: { x: nextX, y: entity.pos.y } })) {
+                  entity.pos.x = nextX;
+                }
+                if (!this.checkWallCollision({ ...entity, pos: { x: entity.pos.x, y: nextY } })) {
+                  entity.pos.y = nextY;
+                }
             }
           }
 
           // Melee Attack player
           if (dist < 1.0 && player.iframes <= 0) {
-            this.damagePlayer(1);
+            const damage = entity.type === 'knight' ? 3 : entity.type === 'boss_head' ? 5 : 1;
+            this.damagePlayer(damage);
             this.log(`Hit by ${entity.type} (Melee)`);
           }
         }
@@ -569,6 +588,7 @@ export class GameEngine {
 
   private nextLevel() {
       this.state.level.stage++;
+      this.state.level.isHub = false;
       
       // Check for Era transition or Boss
       if (this.state.level.stage > 10) {
@@ -597,5 +617,32 @@ export class GameEngine {
 
   private generateLevel() {
       this.levelGenerator.generateLevel(this.state);
+  }
+
+  public jumpToLevel(chapter: number, stage: number) {
+      this.state.level.chapter = chapter;
+      this.state.level.stage = stage;
+      this.state.level.isHub = false;
+      
+      if (chapter === 1) {
+          this.state.level.era = 'Medieval Era';
+          this.state.level.theme = 'medieval';
+      } else if (chapter === 2) {
+          this.state.level.era = 'Industrial Era';
+          this.state.level.theme = 'industrial';
+      } else if (chapter >= 3) {
+          this.state.level.era = 'Cyberpunk Era';
+          this.state.level.theme = 'cyberpunk';
+      }
+
+      this.state.status = 'level_transition';
+      this.state.message = `Entering Chapter ${chapter}, Stage ${stage}...`;
+      
+      setTimeout(() => {
+          this.generateLevel();
+          this.state.status = 'playing';
+          this.state.message = undefined;
+          this.saveGame(this.currentSlot);
+      }, 1000);
   }
 }

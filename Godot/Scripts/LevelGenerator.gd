@@ -1,11 +1,13 @@
 extends Node
 
 # Ссылки на сцены сущностей
-const ENEMY_PEASANT_SCENE = preload("res://Scenes/Entities/Enemies/Peasant.tscn")
-const ENEMY_METALIST_SCENE = preload("res://Scenes/Entities/Enemies/Metalist.tscn")
-const ITEM_GOAT_SCENE = preload("res://Scenes/Entities/Items/Goat.tscn")
-const ITEM_CHEESE_SCENE = preload("res://Scenes/Entities/Items/Cheese.tscn")
-const PORTAL_SCENE = preload("res://Scenes/Entities/Items/Portal.tscn")
+const ENEMY_PEASANT_SCENE = preload("res://Godot/Scenes/Entities/Enemies/Peasant.tscn")
+const ENEMY_METALIST_SCENE = preload("res://Godot/Scenes/Entities/Enemies/Metalist.tscn")
+const ENEMY_BOSS_SCENE = preload("res://Godot/Scenes/Entities/Enemies/BossHead.tscn")
+const ITEM_GOAT_SCENE = preload("res://Godot/Scenes/Entities/Items/Goat.tscn")
+const ITEM_CHEESE_SCENE = preload("res://Godot/Scenes/Entities/Items/Cheese.tscn")
+const PORTAL_SCENE = preload("res://Godot/Scenes/Entities/Items/Portal.tscn")
+const SHRINE_SCENE = preload("res://Godot/Scenes/Entities/Items/UpgradeShrine.tscn")
 
 # Ссылки на узлы уровня
 @export var tile_map: TileMap

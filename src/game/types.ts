@@ -1,4 +1,4 @@
-export type EntityType = 'player' | 'wall' | 'floor' | 'cheese' | 'goat' | 'peasant' | 'metalist' | 'bridge' | 'portal' | 'secret_wall' | 'projectile' | 'boss_head' | 'upgrade_shrine' | 'goat_pen' | 'merchant' | 'quest_board';
+export type EntityType = 'player' | 'wall' | 'floor' | 'cheese' | 'goat' | 'peasant' | 'metalist' | 'knight' | 'archer' | 'bridge' | 'portal' | 'secret_wall' | 'projectile' | 'boss_head' | 'upgrade_shrine' | 'goat_pen' | 'merchant' | 'quest_board' | 'level_select';
 
 export interface Vector2 {
   x: number;
@@ -41,6 +41,7 @@ export interface Player extends Entity {
   iframes: number;
   attackCooldown: number;
   strength: number; // Damage multiplier
+  aimDir?: Vector2; // Omnidirectional attack aiming
   
   // Animation State
   animState?: {
@@ -62,7 +63,7 @@ export interface LevelInfo {
 export type LevelTheme = 'medieval' | 'industrial' | 'cyberpunk' | 'void';
 
 export interface GameState {
-  status: 'playing' | 'game_over' | 'level_transition' | 'victory' | 'paused';
+  status: 'playing' | 'game_over' | 'level_transition' | 'victory' | 'paused' | 'level_select';
   player: Player;
   entities: Entity[];
   projectiles: Entity[];

@@ -17,7 +17,9 @@ export class GameEngine {
   private running: boolean = false;
   public lastTime: number = 0;
   private autoSaveInterval: number | null = null;
+  private messageTimeout: number | null = null;
   private currentSlot: number = 1;
+  private readonly resizeHandler: () => void;
   
   public input: InputHandler;
   public debugLog: string[] = [];
@@ -44,16 +46,16 @@ export class GameEngine {
     // Initial State
     this.state = this.createInitialState();
 
-    // Resize Listener
-    window.addEventListener('resize', () => this.renderer.handleResize());
+    this.resizeHandler = () => this.renderer.handleResize();
+    window.addEventListener('resize', this.resizeHandler);
     this.renderer.handleResize();
   }
 
   public cleanup() {
     this.stop();
+    this.clearMessageTimeout();
     this.input.cleanup();
-    // window.removeEventListener('resize', ... ); // Anonymous function hard to remove, but component unmount usually handles canvas removal. 
-    // Ideally store the bound function.
+    window.removeEventListener('resize', this.resizeHandler);
   }
 
   private createInitialState(): GameState {
@@ -107,12 +109,7 @@ export class GameEngine {
             this.saveGame(this.currentSlot);
             // Subtle notification
             const oldMsg = this.state.message;
-            this.state.message = "Auto-saving...";
-            setTimeout(() => {
-                if (this.state.message === "Auto-saving...") {
-                    this.state.message = oldMsg;
-                }
-            }, 1000);
+            this.setTransientMessage('Auto-saving...', 1000, oldMsg);
         }
     }, 30000);
 
@@ -126,6 +123,23 @@ export class GameEngine {
         clearInterval(this.autoSaveInterval);
         this.autoSaveInterval = null;
     }
+    this.clearMessageTimeout();
+  }
+
+  private clearMessageTimeout() {
+    if (this.messageTimeout !== null) {
+      window.clearTimeout(this.messageTimeout);
+      this.messageTimeout = null;
+    }
+  }
+
+  private setTransientMessage(message: string, durationMs: number, fallback?: string) {
+    this.clearMessageTimeout();
+    this.state.message = message;
+    this.messageTimeout = window.setTimeout(() => {
+      this.state.message = fallback;
+      this.messageTimeout = null;
+    }, durationMs);
   }
 
   public restart() {
@@ -179,9 +193,8 @@ export class GameEngine {
   }
 
   public saveGame(slot: number) {
-    SaveManager.saveGame(slot, this.state);
-    this.state.message = `Game Saved to Slot ${slot}`;
-    setTimeout(() => this.state.message = undefined, 2000);
+    const saved = SaveManager.saveGame(slot, this.state);
+    this.setTransientMessage(saved ? `Game Saved to Slot ${slot}` : 'Save Failed!', 2000);
   }
 
   public loadGame(slot: number) {
@@ -199,8 +212,7 @@ export class GameEngine {
       this.state.status = 'playing';
       
       this.generateLevel(); // Regenerate level based on loaded data
-      this.state.message = "Game Loaded!";
-      setTimeout(() => this.state.message = undefined, 2000);
+      this.setTransientMessage('Game Loaded!', 2000);
     }
   }
 
@@ -239,7 +251,7 @@ export class GameEngine {
       } else {
           this.state.message = `Merchant: "Need ${cost} Goats!"`;
       }
-      setTimeout(() => this.state.message = undefined, 1500);
+      this.setTransientMessage(this.state.message ?? '', 1500);
   }
 
   public interactWithShrine(shrine: Entity) {
@@ -266,7 +278,7 @@ export class GameEngine {
       } else {
           this.state.message = `Need ${shrine.cost} Goats!`;
       }
-      setTimeout(() => this.state.message = undefined, 1500);
+      this.setTransientMessage(this.state.message ?? '', 1500);
   }
 
   public damageEntity(entity: Entity, amount: number) {
@@ -298,7 +310,7 @@ export class GameEngine {
       // Steal goat (Currency)
       this.state.player.goats++;
       this.state.message = "+1 Goat!";
-      setTimeout(() => this.state.message = undefined, 1000);
+      this.setTransientMessage(this.state.message ?? '', 1000);
       
       // Drop cheese (Consumable)
       this.state.entities.push({
@@ -446,7 +458,7 @@ export class GameEngine {
     if (amount >= 2 && player.size > player.minSize) {
       player.size = Math.max(player.minSize, player.size - 0.5);
       this.state.message = "You shrunk!";
-      setTimeout(() => this.state.message = undefined, 2000);
+      this.setTransientMessage(this.state.message ?? '', 2000);
       
       // Spawn particles
       for (let i = 0; i < 10; i++) {

@@ -47,7 +47,7 @@ func _generate_hub() -> void:
 				if x != 15 or y != 5:
 					_set_tile(LAYER_WALLS, Vector2i(x, y), TILE_OBSTACLE)
 
-	var display_goats: int = mini(GameManager.goats, 10)
+	var display_goats: int = min(GameManager.goats, 10)
 	for i in range(display_goats):
 		var goat := ITEM_GOAT_SCENE.instantiate() as Node2D
 		if goat == null:

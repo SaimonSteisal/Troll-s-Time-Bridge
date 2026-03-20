@@ -4,9 +4,9 @@ extends Node2D
 @onready var entities_container: Node2D = $Entities
 @onready var player: CharacterBody2D = $Player
 
-var level_generator
+var level_generator: Node
 
-func _ready():
+func _ready() -> void:
 	GameManager.level_completed.connect(_on_level_completed)
 	
 	level_generator = preload("res://Godot/Scripts/LevelGenerator.gd").new()
@@ -21,5 +21,5 @@ func _ready():
 	else:
 		level_generator.generate_level(false)
 
-func _on_level_completed():
+func _on_level_completed() -> void:
 	level_generator.generate_level(false)

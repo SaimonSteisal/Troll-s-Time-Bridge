@@ -36,9 +36,6 @@ func _generate_hub() -> void:
 	var tile_size: int = _get_tile_size()
 	player.position = Vector2(10, 10) * tile_size
 
-	if level_boundaries != null:
-		level_boundaries.rebuild_from_tile_bounds(Vector2i.ZERO, Vector2i(20, 20), tile_size)
-
 	for x in range(20):
 		for y in range(20):
 			_set_tile(LAYER_GROUND, Vector2i(x, y), TILE_GROUND)
@@ -59,6 +56,9 @@ func _generate_hub() -> void:
 		goat.position = Vector2(15 + randf() * 1.5, 3 + randf() * 1.5) * tile_size
 		entities_container.add_child(goat)
 
+	if level_boundaries != null:
+		level_boundaries.rebuild_from_tile_map(tile_map)
+
 	var portal := PORTAL_SCENE.instantiate() as Node2D
 	if portal != null:
 		portal.position = Vector2(10, 15) * tile_size
@@ -70,8 +70,6 @@ func _generate_dungeon() -> void:
 	var start_cell: Vector2i = Vector2i(2, 2)
 	var end_cell: Vector2i = Vector2i(room_size - 2, room_size - 2)
 	var blocked_cells: Dictionary = {}
-	if level_boundaries != null:
-		level_boundaries.rebuild_from_tile_bounds(Vector2i.ZERO, Vector2i(room_size, room_size), tile_size)
 
 	for x in range(-1, room_size + 1):
 		for y in range(-1, room_size + 1):
@@ -84,6 +82,9 @@ func _generate_dungeon() -> void:
 	_ensure_path(start_cell, end_cell, blocked_cells)
 	_populate_obstacles(room_size, blocked_cells)
 	player.position = Vector2(start_cell) * tile_size
+
+	if level_boundaries != null:
+		level_boundaries.rebuild_from_tile_map(tile_map)
 
 	var reserved_cells: Dictionary = {
 		start_cell: true,

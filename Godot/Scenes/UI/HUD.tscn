@@ -3,9 +3,10 @@
 [ext_resource type="Script" path="res://Godot/Scenes/UI/HUD.gd" id="1_hud"]
 
 [node name="HUD" type="CanvasLayer"]
+unique_name_in_owner = true
 script = ExtResource("1_hud")
 
-[node name="Control" type="Control" parent="."]
+[node name="Root" type="Control" parent="."]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -14,73 +15,92 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 
-[node name="MarginContainer" type="MarginContainer" parent="Control"]
+[node name="TopLeftMargin" type="MarginContainer" parent="Root"]
 layout_mode = 1
-offset_right = 200.0
-offset_bottom = 40.0
+offset_right = 260.0
+offset_bottom = 96.0
 theme_override_constants/margin_left = 20
 theme_override_constants/margin_top = 20
 
-[node name="VBoxContainer" type="VBoxContainer" parent="Control/MarginContainer"]
+[node name="Panel" type="PanelContainer" parent="Root/TopLeftMargin"]
 layout_mode = 2
 
-[node name="Label" type="Label" parent="Control/MarginContainer/VBoxContainer"]
+[node name="VBoxContainer" type="VBoxContainer" parent="Root/TopLeftMargin/Panel"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="HealthLabel" type="Label" parent="Root/TopLeftMargin/Panel/VBoxContainer"]
 layout_mode = 2
 text = "Health"
 
-[node name="HealthBar" type="TextureProgressBar" parent="Control/MarginContainer/VBoxContainer"]
-custom_minimum_size = Vector2(200, 20)
+[node name="HealthBar" type="TextureProgressBar" parent="Root/TopLeftMargin/Panel/VBoxContainer"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(220, 20)
 layout_mode = 2
 value = 100.0
 nine_patch_stretch = true
 tint_progress = Color(0.937255, 0.266667, 0.266667, 1)
 
-[node name="HealthValueLabel" type="Label" parent="Control/MarginContainer/VBoxContainer"]
+[node name="HealthValueLabel" type="Label" parent="Root/TopLeftMargin/Panel/VBoxContainer"]
+unique_name_in_owner = true
 layout_mode = 2
 text = "HP 0 / 0 (0%)"
 
-
-[node name="MarginContainer2" type="MarginContainer" parent="Control"]
+[node name="TopRightMargin" type="MarginContainer" parent="Root"]
 layout_mode = 1
 anchors_preset = 1
 anchor_left = 1.0
 anchor_right = 1.0
-offset_left = -100.0
-offset_bottom = 40.0
+offset_left = -220.0
+offset_bottom = 88.0
 grow_horizontal = 0
 theme_override_constants/margin_top = 20
 theme_override_constants/margin_right = 20
 
-[node name="VBoxContainer" type="VBoxContainer" parent="Control/MarginContainer2"]
+[node name="Panel" type="PanelContainer" parent="Root/TopRightMargin"]
 layout_mode = 2
 
-[node name="HBoxContainer" type="HBoxContainer" parent="Control/MarginContainer2/VBoxContainer"]
+[node name="VBoxContainer" type="VBoxContainer" parent="Root/TopRightMargin/Panel"]
 layout_mode = 2
 
-[node name="Label" type="Label" parent="Control/MarginContainer2/VBoxContainer/HBoxContainer"]
+[node name="HBoxContainer" type="HBoxContainer" parent="Root/TopRightMargin/Panel/VBoxContainer"]
 layout_mode = 2
-text = "Goats: "
 
-[node name="GoatLabel" type="Label" parent="Control/MarginContainer2/VBoxContainer/HBoxContainer"]
+[node name="GoatsTitleLabel" type="Label" parent="Root/TopRightMargin/Panel/VBoxContainer/HBoxContainer"]
+layout_mode = 2
+text = "Goats:"
+
+[node name="GoatLabel" type="Label" parent="Root/TopRightMargin/Panel/VBoxContainer/HBoxContainer"]
+unique_name_in_owner = true
 layout_mode = 2
 text = "0"
 
-[node name="MarginContainer3" type="MarginContainer" parent="Control"]
+[node name="TotalGoatsLabel" type="Label" parent="Root/TopRightMargin/Panel/VBoxContainer"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Total: 0"
+
+[node name="TopCenterMargin" type="MarginContainer" parent="Root"]
 layout_mode = 1
 anchors_preset = 5
 anchor_left = 0.5
 anchor_right = 0.5
-offset_left = -50.0
-offset_right = 50.0
-offset_bottom = 40.0
+offset_left = -110.0
+offset_right = 110.0
+offset_bottom = 52.0
 grow_horizontal = 2
 theme_override_constants/margin_top = 20
 
-[node name="StageLabel" type="Label" parent="Control/MarginContainer3"]
+[node name="StagePanel" type="PanelContainer" parent="Root/TopCenterMargin"]
+layout_mode = 2
+
+[node name="StageLabel" type="Label" parent="Root/TopCenterMargin/StagePanel"]
+unique_name_in_owner = true
 layout_mode = 2
 text = "Bridge 1 - Stage 1"
+horizontal_alignment = 1
 
-[node name="CenterContainer" type="CenterContainer" parent="Control"]
+[node name="CenterContainer" type="CenterContainer" parent="Root"]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -89,13 +109,9 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 
-[node name="MessageLabel" type="Label" parent="Control/CenterContainer"]
+[node name="MessageLabel" type="Label" parent="Root/CenterContainer"]
+unique_name_in_owner = true
 visible = false
 layout_mode = 2
 theme_override_font_sizes/font_size = 32
 text = "Message"
-
-[node name="TotalGoatsLabel" type="Label" parent="Control/MarginContainer2/VBoxContainer"]
-unique_name_in_owner = true
-layout_mode = 2
-text = "Total: 0"

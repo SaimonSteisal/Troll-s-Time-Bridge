@@ -5,8 +5,8 @@ class_name LevelBoundaryBuilder
 @export_flags_2d_physics var collision_layer: int = 1
 @export_flags_2d_physics var collision_mask: int = 0
 @export var auto_rebuild_on_ready: bool = false
-@export var use_tile_map_bounds: bool = true
-@export var target_tile_map_path: NodePath
+@export var use_tile_layer_bounds: bool = true
+@export var target_tile_layer_path: NodePath
 @export var world_rect_override: Rect2 = Rect2(0.0, 0.0, 0.0, 0.0)
 
 
@@ -14,22 +14,22 @@ func _ready() -> void:
 	if not auto_rebuild_on_ready:
 		return
 
-	if use_tile_map_bounds:
-		var tile_map: TileMap = get_node_or_null(target_tile_map_path) as TileMap
-		if tile_map != null:
-			rebuild_from_tile_map(tile_map)
+	if use_tile_layer_bounds:
+		var tile_layer: TileMapLayer = get_node_or_null(target_tile_layer_path) as TileMapLayer
+		if tile_layer != null:
+			rebuild_from_tile_layer(tile_layer)
 			return
 
 	if world_rect_override.size.x > 0.0 and world_rect_override.size.y > 0.0:
 		rebuild_from_world_rect(world_rect_override)
 
 
-func rebuild_from_tile_map(tile_map: TileMap) -> void:
-	var used_rect: Rect2i = tile_map.get_used_rect()
+func rebuild_from_tile_layer(tile_layer: TileMapLayer) -> void:
+	var used_rect: Rect2i = tile_layer.get_used_rect()
 	if used_rect.size == Vector2i.ZERO:
 		return
 
-	var tile_size: Vector2 = Vector2(tile_map.tile_set.tile_size) if tile_map.tile_set != null else Vector2(64.0, 64.0)
+	var tile_size: Vector2 = Vector2(tile_layer.tile_set.tile_size) if tile_layer.tile_set != null else Vector2(64.0, 64.0)
 	var world_rect: Rect2 = Rect2(Vector2(used_rect.position) * tile_size, Vector2(used_rect.size) * tile_size)
 	rebuild_from_world_rect(world_rect)
 
@@ -72,7 +72,6 @@ func _create_wall(wall_name: String, wall_position: Vector2, wall_size: Vector2)
 	body.name = wall_name
 	body.collision_layer = collision_layer
 	body.collision_mask = collision_mask
-	body.add_to_group("walls")
 	body.position = wall_position
 
 	var collision_shape: CollisionShape2D = CollisionShape2D.new()

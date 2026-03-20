@@ -3,12 +3,12 @@ class_name Enemy
 
 signal died
 
-@export var max_hp: int = 20
-@export var speed: float = 100.0
+@export var max_hp: int = 14
+@export var speed: float = 95.0
 @export var damage: int = 1
 @export var aggro_range: float = 400.0
 @export var attack_range: float = 40.0
-@export var attack_cooldown: float = 0.75
+@export var attack_cooldown: float = 0.9
 
 var current_hp: int = 0
 var target: CharacterBody2D = null
@@ -66,9 +66,9 @@ func take_damage(amount: int) -> void:
 		die()
 
 func _flash_effect() -> void:
-	var tween := create_tween()
-	tween.tween_property(sprite, "modulate", Color.RED, 0.1)
-	tween.tween_property(sprite, "modulate", Color.WHITE, 0.1)
+	var tween: Tween = create_tween()
+	tween.tween_property(sprite, "modulate", Color.RED, 0.08)
+	tween.tween_property(sprite, "modulate", Color.WHITE, 0.08)
 
 func _update_facing(direction: Vector2) -> void:
 	if direction.x > 0.0:

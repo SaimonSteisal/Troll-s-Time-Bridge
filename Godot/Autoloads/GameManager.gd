@@ -9,10 +9,10 @@ signal level_completed
 
 const SAVE_PATH: String = "user://save_game.dat"
 const DEFAULT_PLAYER_STATS: Dictionary = {
-	"max_hp": 20,
-	"strength": 1.0,
-	"max_size": 3.0,
-	"min_size": 0.5,
+	"max_hp": 28,
+	"strength": 1.35,
+	"max_size": 2.4,
+	"min_size": 0.85,
 }
 
 var _goats: int = 0

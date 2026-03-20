@@ -1,222 +1,351 @@
-extends Node
+extends Node2D
+class_name LevelGenerator
 
-const ENEMY_PEASANT_SCENE: PackedScene = preload("res://Godot/Scenes/Entities/Enemies/Peasant.tscn")
-const ENEMY_METALIST_SCENE: PackedScene = preload("res://Godot/Scenes/Entities/Enemies/Metalist.tscn")
-const ENEMY_BOSS_SCENE: PackedScene = preload("res://Godot/Scenes/Entities/Enemies/BossHead.tscn")
-const ITEM_GOAT_SCENE: PackedScene = preload("res://Godot/Scenes/Entities/Items/Goat.tscn")
-const ITEM_CHEESE_SCENE: PackedScene = preload("res://Godot/Scenes/Entities/Items/Cheese.tscn")
-const PORTAL_SCENE: PackedScene = preload("res://Godot/Scenes/Entities/Items/Portal.tscn")
-const SHRINE_SCENE: PackedScene = preload("res://Godot/Scenes/Entities/Items/UpgradeShrine.tscn")
+signal generation_completed(current_era: int, bridge_number: int)
+signal player_spawn_ready(spawn_marker: Marker2D)
+signal exit_ready(exit_node: Node)
+
 const DEFAULT_TILE_SIZE: int = 48
+const PLAYER_SPAWN_NAME: StringName = &"PlayerSpawn"
+const EXIT_NODE_NAME: StringName = &"BridgeExit"
+const GENERATED_META_KEY: StringName = &"generated_by_level_generator"
 
-@export var tile_map: TileMap
-@export var entities_container: Node2D
-@export var player: CharacterBody2D
-@export var level_boundaries: LevelBoundaryBuilder
+const DEFAULT_PEASANT_SCENE: PackedScene = preload("res://Godot/Scenes/Entities/Enemies/Peasant.tscn")
+const DEFAULT_METALIST_SCENE: PackedScene = preload("res://Godot/Scenes/Entities/Enemies/Metalist.tscn")
+const DEFAULT_BOSS_SCENE: PackedScene = preload("res://Godot/Scenes/Entities/Enemies/BossHead.tscn")
+const DEFAULT_CHEESE_SCENE: PackedScene = preload("res://Godot/Scenes/Entities/Items/Cheese.tscn")
+const DEFAULT_GOAT_SCENE: PackedScene = preload("res://Godot/Scenes/Entities/Items/Goat.tscn")
+const DEFAULT_PORTAL_SCENE: PackedScene = preload("res://Godot/Scenes/Entities/Items/Portal.tscn")
+const DEFAULT_OBSTACLE_SCENE: PackedScene = preload("res://Godot/Scenes/Entities/Props/BreakableObstacle.tscn")
 
-const LAYER_GROUND: int = 0
-const LAYER_WALLS: int = 1
-const TILE_GROUND: Vector2i = Vector2i(0, 0)
-const TILE_WALL: Vector2i = Vector2i(1, 0)
-const TILE_OBSTACLE: Vector2i = Vector2i(2, 0)
+@export_category("Generation")
+@export var auto_generate_on_ready: bool = false
+@export var random_seed: int = 0
 
-func generate_level(is_hub: bool) -> void:
-	_clear_level()
-	if is_hub:
-		_generate_hub()
+@export_category("Tile Layers")
+@export var floor_layer: TileMapLayer
+@export var wall_layer: TileMapLayer
+
+@export_category("Scene Containers")
+@export var entity_container: Node2D
+@export var marker_container: Node2D
+@export var exit_anchor: Node2D
+
+@export_category("Map Shape")
+@export_range(16, 256, 1) var map_width: int = 36
+@export_range(16, 256, 1) var map_height: int = 72
+@export_range(0.0, 0.95, 0.01) var obstacle_density: float = 0.18
+@export_range(0, 128, 1) var enemy_count: int = 8
+@export_range(0, 64, 1) var goat_count: int = 3
+@export_range(0, 64, 1) var cheese_count: int = 5
+@export_range(0, 128, 1) var obstacle_count_override: int = 0
+@export_range(2, 12, 1) var start_safe_rows: int = 6
+@export_range(2, 12, 1) var exit_safe_rows: int = 5
+@export_range(1, 8, 1) var spawn_margin_columns: int = 2
+
+@export_category("Tile Sources")
+@export var floor_source_id: int = 0
+@export var floor_atlas_coords: Vector2i = Vector2i.ZERO
+@export var wall_source_id: int = 0
+@export var wall_atlas_coords: Vector2i = Vector2i(1, 0)
+@export var floor_source_ids_by_era: PackedInt32Array = PackedInt32Array()
+@export var wall_source_ids_by_era: PackedInt32Array = PackedInt32Array()
+
+@export_category("Spawn Scenes")
+@export var obstacle_scenes: Array[PackedScene] = []
+@export var cheese_scenes: Array[PackedScene] = []
+@export var goat_scenes: Array[PackedScene] = []
+@export var fallback_enemy_scenes: Array[PackedScene] = []
+@export var era_resources: Array[EraResource] = []
+@export var normal_exit_scene: PackedScene
+@export var time_portal_scene: PackedScene = DEFAULT_PORTAL_SCENE
+
+@export_category("Exit Area")
+@export var exit_size_in_tiles: Vector2i = Vector2i(3, 2)
+@export_flags_2d_physics var exit_collision_layer: int = 0
+@export_flags_2d_physics var exit_collision_mask: int = 0
+
+var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
+var _current_era: int = 0
+var _current_bridge_number: int = 1
+var _active_enemy_pool: Array[PackedScene] = []
+var _reserved_cells: Dictionary = {}
+var _start_marker: Marker2D = null
+var _exit_node: Node = null
+
+
+func _ready() -> void:
+	_initialize_rng()
+	_apply_default_scene_pools()
+	if auto_generate_on_ready:
+		generate_level()
+
+
+func generate_level(current_era: int = 0, bridge_number: int = 1) -> void:
+	if not _has_required_nodes():
+		push_warning("LevelGenerator is missing required layer/container references.")
+		return
+
+	_current_era = maxi(0, current_era)
+	_current_bridge_number = clampi(bridge_number, 1, 3)
+	_apply_default_scene_pools()
+	_apply_era_settings(_current_era, _current_bridge_number)
+	_clear_previous_generation()
+	_build_base_floor()
+	_build_perimeter_walls()
+	_create_spawn_points()
+	_scatter_content()
+	generation_completed.emit(_current_era, _current_bridge_number)
+
+
+func set_progression(current_era: int, bridge_number: int) -> void:
+	generate_level(current_era, bridge_number)
+
+
+func get_player_spawn_marker() -> Marker2D:
+	return _start_marker
+
+
+func get_exit_node() -> Node:
+	return _exit_node
+
+
+func _initialize_rng() -> void:
+	if random_seed != 0:
+		_rng.seed = random_seed
 	else:
-		_generate_dungeon()
+		_rng.randomize()
 
-func _clear_level() -> void:
-	tile_map.clear()
-	for child: Node in entities_container.get_children():
-		child.queue_free()
 
-func _generate_hub() -> void:
-	var tile_size: int = _get_tile_size()
-	player.position = Vector2(10, 10) * tile_size
+func _apply_default_scene_pools() -> void:
+	if obstacle_scenes.is_empty():
+		obstacle_scenes = [DEFAULT_OBSTACLE_SCENE]
+	if cheese_scenes.is_empty():
+		cheese_scenes = [DEFAULT_CHEESE_SCENE]
+	if goat_scenes.is_empty():
+		goat_scenes = [DEFAULT_GOAT_SCENE]
+	if fallback_enemy_scenes.is_empty():
+		fallback_enemy_scenes = [DEFAULT_PEASANT_SCENE, DEFAULT_METALIST_SCENE, DEFAULT_BOSS_SCENE]
+	if time_portal_scene == null:
+		time_portal_scene = DEFAULT_PORTAL_SCENE
 
-	for x in range(20):
-		for y in range(20):
-			_set_tile(LAYER_GROUND, Vector2i(x, y), TILE_GROUND)
-			if x == 0 or x == 19 or y == 0 or y == 19:
-				_set_tile(LAYER_WALLS, Vector2i(x, y), TILE_WALL)
 
-	for x in range(14, 18):
-		for y in range(2, 6):
-			if x == 14 or x == 17 or y == 2 or y == 5:
-				if x != 15 or y != 5:
-					_set_tile(LAYER_WALLS, Vector2i(x, y), TILE_OBSTACLE)
+func _has_required_nodes() -> bool:
+	if floor_layer == null or wall_layer == null or entity_container == null:
+		return false
+	if marker_container == null:
+		marker_container = self
+	if exit_anchor == null:
+		exit_anchor = entity_container
+	return true
 
-	var display_goats: int = min(GameManager.goats, 10)
-	for i in range(display_goats):
-		var goat := ITEM_GOAT_SCENE.instantiate() as Node2D
-		if goat == null:
-			continue
-		goat.position = Vector2(15 + randf() * 1.5, 3 + randf() * 1.5) * tile_size
-		entities_container.add_child(goat)
 
-	if level_boundaries != null:
-		level_boundaries.rebuild_from_tile_map(tile_map)
+func _apply_era_settings(current_era: int, bridge_number: int) -> void:
+	var era_index: int = clampi(current_era, 0, max(era_resources.size() - 1, 0))
+	if era_index < floor_source_ids_by_era.size():
+		floor_source_id = floor_source_ids_by_era[era_index]
+	if era_index < wall_source_ids_by_era.size():
+		wall_source_id = wall_source_ids_by_era[era_index]
 
-	var portal := PORTAL_SCENE.instantiate() as Node2D
-	if portal != null:
-		portal.position = Vector2(10, 15) * tile_size
-		entities_container.add_child(portal)
+	_active_enemy_pool.clear()
+	if era_index < era_resources.size() and era_resources[era_index] != null:
+		var era_resource: EraResource = era_resources[era_index]
+		for enemy_scene: PackedScene in era_resource.enemy_pool:
+			if enemy_scene != null:
+				_active_enemy_pool.append(enemy_scene)
+		if bridge_number == 3 and era_resource.boss_scene != null:
+			_active_enemy_pool.append(era_resource.boss_scene)
 
-func _generate_dungeon() -> void:
-	var room_size: int = 40
-	var tile_size: int = _get_tile_size()
-	var start_cell: Vector2i = Vector2i(2, 2)
-	var end_cell: Vector2i = Vector2i(room_size - 2, room_size - 2)
-	var blocked_cells: Dictionary = {}
+	if _active_enemy_pool.is_empty():
+		for enemy_scene: PackedScene in fallback_enemy_scenes:
+			if enemy_scene != null:
+				_active_enemy_pool.append(enemy_scene)
 
-	for x in range(-1, room_size + 1):
-		for y in range(-1, room_size + 1):
+
+func _clear_previous_generation() -> void:
+	floor_layer.clear()
+	wall_layer.clear()
+	_reserved_cells.clear()
+
+	for child: Node in entity_container.get_children():
+		if child.has_meta(GENERATED_META_KEY):
+			child.queue_free()
+
+	for child: Node in marker_container.get_children():
+		if child.has_meta(GENERATED_META_KEY):
+			child.queue_free()
+
+	if exit_anchor != marker_container:
+		for child: Node in exit_anchor.get_children():
+			if child.has_meta(GENERATED_META_KEY):
+				child.queue_free()
+
+	_start_marker = null
+	_exit_node = null
+
+
+func _build_base_floor() -> void:
+	if floor_layer.tile_set == null:
+		push_warning("Floor TileMapLayer has no TileSet assigned; generated cells will not render correctly.")
+	for y: int in range(map_height):
+		for x: int in range(map_width):
+			floor_layer.set_cell(Vector2i(x, y), floor_source_id, floor_atlas_coords)
+
+
+func _build_perimeter_walls() -> void:
+	for x: int in range(map_width):
+		wall_layer.set_cell(Vector2i(x, 0), wall_source_id, wall_atlas_coords)
+		wall_layer.set_cell(Vector2i(x, map_height - 1), wall_source_id, wall_atlas_coords)
+	for y: int in range(1, map_height - 1):
+		wall_layer.set_cell(Vector2i(0, y), wall_source_id, wall_atlas_coords)
+		wall_layer.set_cell(Vector2i(map_width - 1, y), wall_source_id, wall_atlas_coords)
+
+
+func _create_spawn_points() -> void:
+	var center_x: int = int(map_width / 2)
+	var spawn_cell: Vector2i = Vector2i(center_x, map_height - 2)
+	var exit_cell: Vector2i = Vector2i(center_x, 1)
+
+	_start_marker = Marker2D.new()
+	_start_marker.name = PLAYER_SPAWN_NAME
+	_start_marker.position = _cell_to_world(spawn_cell)
+	_start_marker.set_meta(GENERATED_META_KEY, true)
+	marker_container.add_child(_start_marker)
+	player_spawn_ready.emit(_start_marker)
+
+	_exit_node = _create_exit_node(exit_cell)
+	if _exit_node == null:
+		return
+	_exit_node.name = EXIT_NODE_NAME
+	_exit_node.set_meta(GENERATED_META_KEY, true)
+	exit_anchor.add_child(_exit_node)
+	exit_ready.emit(_exit_node)
+
+	_mark_start_and_exit_zones(spawn_cell, exit_cell)
+
+
+func _create_exit_node(exit_cell: Vector2i) -> Node:
+	if _current_bridge_number == 3 and time_portal_scene != null:
+		var portal_instance: Node = time_portal_scene.instantiate()
+		_position_node_if_2d(portal_instance, exit_cell)
+		return portal_instance
+
+	if normal_exit_scene != null:
+		var exit_instance: Node = normal_exit_scene.instantiate()
+		_position_node_if_2d(exit_instance, exit_cell)
+		return exit_instance
+
+	var exit_area: Area2D = Area2D.new()
+	exit_area.position = _cell_to_world(exit_cell)
+	exit_area.collision_layer = exit_collision_layer
+	exit_area.collision_mask = exit_collision_mask
+	exit_area.monitoring = true
+	exit_area.monitorable = true
+	exit_area.add_to_group("bridge_exit")
+
+	var collision_shape: CollisionShape2D = CollisionShape2D.new()
+	var rectangle_shape: RectangleShape2D = RectangleShape2D.new()
+	var tile_size: Vector2 = _get_tile_size()
+	rectangle_shape.size = Vector2(float(exit_size_in_tiles.x) * tile_size.x, float(exit_size_in_tiles.y) * tile_size.y)
+	collision_shape.shape = rectangle_shape
+	exit_area.add_child(collision_shape)
+	return exit_area
+
+
+func _position_node_if_2d(node: Node, cell: Vector2i) -> void:
+	if node is Node2D:
+		(node as Node2D).position = _cell_to_world(cell)
+
+
+func _mark_start_and_exit_zones(spawn_cell: Vector2i, exit_cell: Vector2i) -> void:
+	var start_min_x: int = maxi(1, spawn_cell.x - 1)
+	var start_max_x: int = mini(map_width - 2, spawn_cell.x + 1)
+	for y: int in range(maxi(1, map_height - start_safe_rows), map_height - 1):
+		for x: int in range(start_min_x, start_max_x + 1):
+			_reserved_cells[Vector2i(x, y)] = true
+
+	var exit_half_width: int = maxi(1, int(exit_size_in_tiles.x / 2))
+	var exit_min_x: int = maxi(1, exit_cell.x - exit_half_width)
+	var exit_max_x: int = mini(map_width - 2, exit_cell.x + exit_half_width)
+	for y: int in range(1, mini(map_height - 1, 1 + exit_safe_rows)):
+		for x: int in range(exit_min_x, exit_max_x + 1):
+			_reserved_cells[Vector2i(x, y)] = true
+
+
+func _scatter_content() -> void:
+	var valid_cells: Array[Vector2i] = _collect_valid_floor_cells()
+	if valid_cells.is_empty():
+		return
+	valid_cells.shuffle()
+
+	var obstacle_target: int = _resolve_obstacle_count(valid_cells.size())
+	var enemy_target: int = _resolve_enemy_count(valid_cells.size() - obstacle_target)
+	var cheese_target: int = mini(cheese_count + _current_era, valid_cells.size())
+	var goat_target: int = mini(goat_count + max(_current_bridge_number - 1, 0), valid_cells.size())
+
+	_spawn_from_pool(obstacle_scenes, obstacle_target, valid_cells)
+	_spawn_from_pool(cheese_scenes, cheese_target, valid_cells)
+	_spawn_from_pool(goat_scenes, goat_target, valid_cells)
+	_spawn_from_pool(_active_enemy_pool, enemy_target, valid_cells)
+
+
+func _collect_valid_floor_cells() -> Array[Vector2i]:
+	var valid_cells: Array[Vector2i] = []
+	for y: int in range(1, map_height - 1):
+		for x: int in range(spawn_margin_columns, map_width - spawn_margin_columns):
 			var cell: Vector2i = Vector2i(x, y)
-			_set_tile(LAYER_GROUND, cell, TILE_GROUND)
-			if x == -1 or x == room_size or y == -1 or y == room_size:
-				_set_tile(LAYER_WALLS, cell, TILE_WALL)
-				blocked_cells[cell] = true
-
-	_ensure_path(start_cell, end_cell, blocked_cells)
-	_populate_obstacles(room_size, blocked_cells)
-	player.position = Vector2(start_cell) * tile_size
-
-	if level_boundaries != null:
-		level_boundaries.rebuild_from_tile_map(tile_map)
-
-	var reserved_cells: Dictionary = {
-		start_cell: true,
-		end_cell: true,
-		Vector2i(start_cell.x + 1, start_cell.y): true,
-		Vector2i(start_cell.x, start_cell.y + 1): true,
-	}
-	for cell: Vector2i in reserved_cells.keys():
-		blocked_cells.erase(cell)
-
-	var spawn_cells: Array[Vector2i] = _collect_spawn_cells(room_size, blocked_cells, reserved_cells)
-	_spawn_entities_from_cells(spawn_cells, tile_size, room_size, end_cell)
-
-func _populate_obstacles(room_size: int, blocked_cells: Dictionary) -> void:
-	var obstacle_budget: int = 70 + (GameManager.current_stage * 8)
-	var placed_obstacles: int = 0
-	var attempts: int = 0
-	while placed_obstacles < obstacle_budget and attempts < obstacle_budget * 10:
-		attempts += 1
-		var cell := Vector2i(randi_range(1, room_size - 1), randi_range(1, room_size - 1))
-		if blocked_cells.has(cell) or _is_spawn_safe_cell(cell, room_size) == false:
-			continue
-		if randf() < 0.55:
-			_set_tile(LAYER_WALLS, cell, TILE_OBSTACLE)
-			blocked_cells[cell] = true
-			placed_obstacles += 1
-
-func _collect_spawn_cells(room_size: int, blocked_cells: Dictionary, reserved_cells: Dictionary) -> Array[Vector2i]:
-	var cells: Array[Vector2i] = []
-	for x in range(1, room_size):
-		for y in range(1, room_size):
-			var cell := Vector2i(x, y)
-			if blocked_cells.has(cell) or reserved_cells.has(cell):
+			if _reserved_cells.has(cell):
 				continue
-			cells.append(cell)
-	cells.shuffle()
-	return cells
+			valid_cells.append(cell)
+	return valid_cells
 
-func _spawn_entities_from_cells(spawn_cells: Array[Vector2i], tile_size: int, _room_size: int, portal_cell: Vector2i) -> void:
-	var enemy_count: int = 5 + GameManager.current_stage * 2
-	for i in range(enemy_count):
-		var spawn_cell: Vector2i = _pop_spawn_cell(spawn_cells)
-		if spawn_cell == Vector2i.ZERO:
-			break
-		var enemy_scene: PackedScene = ENEMY_METALIST_SCENE if (GameManager.current_stage > 1 and randf() > 0.55) else ENEMY_PEASANT_SCENE
-		if GameManager.current_stage >= 10 and i == enemy_count - 1:
-			enemy_scene = ENEMY_BOSS_SCENE
-		var enemy := enemy_scene.instantiate() as Node2D
-		if enemy == null:
+
+func _resolve_obstacle_count(available_cells: int) -> int:
+	if available_cells <= 0:
+		return 0
+	if obstacle_count_override > 0:
+		return mini(obstacle_count_override, available_cells)
+	var interior_cells: int = maxi(0, (map_width - 2) * (map_height - 2))
+	var scaled_density: float = obstacle_density + (0.02 * float(_current_bridge_number - 1))
+	var raw_count: int = int(round(float(interior_cells) * clampf(scaled_density, 0.0, 0.75)))
+	return mini(raw_count, available_cells)
+
+
+func _resolve_enemy_count(available_cells: int) -> int:
+	if available_cells <= 0:
+		return 0
+	var scaled_enemy_count: int = enemy_count + (_current_era * 2) + (_current_bridge_number - 1)
+	return mini(scaled_enemy_count, available_cells)
+
+
+func _spawn_from_pool(scene_pool: Array[PackedScene], count: int, valid_cells: Array[Vector2i]) -> void:
+	if count <= 0 or scene_pool.is_empty() or valid_cells.is_empty():
+		return
+
+	var spawn_total: int = mini(count, valid_cells.size())
+	for _index: int in range(spawn_total):
+		var scene: PackedScene = scene_pool[_rng.randi_range(0, scene_pool.size() - 1)]
+		if scene == null:
 			continue
-		enemy.position = _cell_to_world(spawn_cell, tile_size)
-		entities_container.add_child(enemy)
-
-	var goat_count: int = 10
-	for i in range(goat_count):
-		var goat_cell: Vector2i = _pop_spawn_cell(spawn_cells)
-		if goat_cell == Vector2i.ZERO:
-			break
-		var goat := ITEM_GOAT_SCENE.instantiate() as Node2D
-		if goat == null:
+		var instance: Node = scene.instantiate()
+		if instance == null:
 			continue
-		goat.position = _cell_to_world(goat_cell, tile_size)
-		entities_container.add_child(goat)
-
-	var cheese_count: int = 4
-	for i in range(cheese_count):
-		var cheese_cell: Vector2i = _pop_spawn_cell(spawn_cells)
-		if cheese_cell == Vector2i.ZERO:
-			break
-		var cheese := ITEM_CHEESE_SCENE.instantiate() as Node2D
-		if cheese == null:
+		if instance is Node2D == false:
+			instance.queue_free()
 			continue
-		cheese.position = _cell_to_world(cheese_cell, tile_size)
-		entities_container.add_child(cheese)
+		var spawn_cell: Vector2i = valid_cells.pop_back()
+		var node_2d: Node2D = instance as Node2D
+		node_2d.position = _cell_to_world(spawn_cell)
+		node_2d.set_meta(GENERATED_META_KEY, true)
+		entity_container.add_child(node_2d)
 
-	if GameManager.current_stage % 3 == 0:
-		var shrine_cell: Vector2i = _pop_spawn_cell(spawn_cells)
-		if shrine_cell != Vector2i.ZERO:
-			var shrine := SHRINE_SCENE.instantiate() as Node2D
-			if shrine != null:
-				shrine.position = _cell_to_world(shrine_cell, tile_size)
-				entities_container.add_child(shrine)
 
-	var portal := PORTAL_SCENE.instantiate() as Node2D
-	if portal != null:
-		portal.position = _cell_to_world(portal_cell, tile_size)
-		entities_container.add_child(portal)
-
-func _pop_spawn_cell(spawn_cells: Array[Vector2i]) -> Vector2i:
-	if spawn_cells.is_empty():
-		return Vector2i.ZERO
-	return spawn_cells.pop_back()
-
-func _cell_to_world(cell: Vector2i, tile_size: int) -> Vector2:
+func _cell_to_world(cell: Vector2i) -> Vector2:
+	var tile_size: Vector2 = _get_tile_size()
 	return (Vector2(cell) + Vector2(0.5, 0.5)) * tile_size
 
-func _is_spawn_safe_cell(cell: Vector2i, room_size: int) -> bool:
-	var protected_cells: Array[Vector2i] = [
-		Vector2i(2, 2), Vector2i(3, 2), Vector2i(2, 3),
-		Vector2i(room_size - 2, room_size - 2), Vector2i(room_size - 3, room_size - 2), Vector2i(room_size - 2, room_size - 3),
-	]
-	return not protected_cells.has(cell)
 
-func _ensure_path(start: Vector2i, end: Vector2i, blocked_cells: Dictionary) -> void:
-	var current: Vector2i = start
-	var safety: int = 0
-	while current != end and safety < 1000:
-		safety += 1
-		_clear_tile(LAYER_WALLS, current)
-		blocked_cells.erase(current)
-		if current.x < end.x:
-			current.x += 1
-		elif current.x > end.x:
-			current.x -= 1
-		elif current.y < end.y:
-			current.y += 1
-		elif current.y > end.y:
-			current.y -= 1
-		_clear_tile(LAYER_WALLS, current)
-		blocked_cells.erase(current)
-
-func _get_tile_size() -> int:
-	if tile_map.tile_set != null:
-		return int(tile_map.tile_set.tile_size.x)
-	return DEFAULT_TILE_SIZE
-
-func _set_tile(layer: int, coords: Vector2i, atlas_coords: Vector2i) -> void:
-	if tile_map.tile_set == null:
-		return
-	tile_map.set_cell(layer, coords, 0, atlas_coords)
-
-func _clear_tile(layer: int, coords: Vector2i) -> void:
-	if tile_map.tile_set == null:
-		return
-	tile_map.set_cell(layer, coords, -1)
+func _get_tile_size() -> Vector2:
+	if floor_layer != null and floor_layer.tile_set != null:
+		return Vector2(floor_layer.tile_set.tile_size)
+	return Vector2(DEFAULT_TILE_SIZE, DEFAULT_TILE_SIZE)

@@ -2,15 +2,12 @@ extends CanvasLayer
 
 const ERAS: PackedStringArray = ["Medieval", "Future", "Cyberpunk", "Prehistoric"]
 
-@onready
-var health_bar: ProgressBar = $Control/TopLeft/HBoxContainer/VBoxContainer/HPContainer/HealthBar
+@onready var health_bar: ProgressBar = $Control/TopLeft/HBoxContainer/VBoxContainer/HPContainer/HealthBar
 @onready var hp_label: Label = $Control/TopLeft/HBoxContainer/VBoxContainer/HPContainer/HPLabel
-@onready
-var size_bar: ProgressBar = $Control/TopLeft/HBoxContainer/VBoxContainer/SizeContainer/SizeBar
+@onready var size_bar: ProgressBar = $Control/TopLeft/HBoxContainer/VBoxContainer/SizeContainer/SizeBar
 @onready var icon_label: Label = $Control/TopLeft/HBoxContainer/IconBg/IconLabel
 @onready var goat_label: Label = $Control/TopRight/VBoxContainer/GoatsPanel/HBoxContainer/GoatLabel
-@onready
-var cheese_label: Label = $Control/TopRight/VBoxContainer/CheesePanel/HBoxContainer/CheeseLabel
+@onready var cheese_label: Label = $Control/TopRight/VBoxContainer/CheesePanel/HBoxContainer/CheeseLabel
 @onready var era_label: Label = $Control/TopRight/VBoxContainer/EraPanel/VBoxContainer/EraLabel
 @onready var stage_label: Label = $Control/TopRight/VBoxContainer/EraPanel/VBoxContainer/StageLabel
 @onready var message_label: Label = $Control/CenterContainer/MessageLabel
@@ -19,6 +16,7 @@ var cheese_label: Label = $Control/TopRight/VBoxContainer/CheesePanel/HBoxContai
 @onready var shrink_button: Button = $Control/AbilitiesContainer/ShrinkButton
 
 var player_node: Node2D = null
+var button_refresh_accumulator: float = 0.0
 
 
 func _ready() -> void:
@@ -33,7 +31,7 @@ func _ready() -> void:
 	shrink_button.button_down.connect(func() -> void: Input.action_press("shrink"))
 	shrink_button.button_up.connect(func() -> void: Input.action_release("shrink"))
 
-	player_node = get_tree().get_first_node_in_group("player") as Node2D
+	_refresh_player_reference()
 
 	health_bar.max_value = float(GameManager.player_stats.max_hp)
 	size_bar.max_value = float(GameManager.player_stats.max_size)
@@ -43,21 +41,29 @@ func _ready() -> void:
 	_on_progression_changed(
 		GameManager.current_bridge, GameManager.current_stage, GameManager.current_era_index
 	)
+	_update_size_bar()
 	_update_ability_buttons()
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	button_refresh_accumulator += delta
+	if button_refresh_accumulator < 0.1:
+		return
+	button_refresh_accumulator = 0.0
 	_refresh_player_reference()
-	if player_node != null and is_instance_valid(player_node):
-		size_bar.value = player_node.scale.x
+	_update_size_bar()
 	_update_ability_buttons()
 
 
 func _refresh_player_reference() -> void:
 	if player_node != null and is_instance_valid(player_node):
 		return
-
 	player_node = get_tree().get_first_node_in_group("player") as Node2D
+
+
+func _update_size_bar() -> void:
+	if player_node != null and is_instance_valid(player_node):
+		size_bar.value = player_node.scale.x
 
 
 func _update_ability_buttons() -> void:
@@ -96,6 +102,8 @@ func _on_progression_changed(new_bridge: int, new_stage: int, new_era_index: int
 	era_label.text = (
 		ERAS[new_era_index] if new_era_index < ERAS.size() else "Era %d" % new_era_index
 	)
+	size_bar.max_value = float(GameManager.player_stats.max_size)
+	_update_ability_buttons()
 
 
 func show_message(text: String, duration: float = 2.0) -> void:

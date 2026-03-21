@@ -1,8 +1,5 @@
 {
   "name": "Troll's Time Bridge",
   "description": "A roguelike where you play as a troll stealing goats and eating cheese. Grow big to smash, shrink to sneak. Battle peasants and black metalists across time.",
-  "requestFramePermissions": [],
-  "version": "0.2.0",
-  "godotVersion": "4.2.x",
-  "webBuild": "vite-6 / react-19"
+  "requestFramePermissions": []
 }

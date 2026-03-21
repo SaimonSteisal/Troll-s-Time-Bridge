@@ -2,41 +2,43 @@ extends Enemy
 class_name BossHead
 
 @export var fireball_scene: PackedScene = preload("res://Godot/Scenes/Entities/Projectiles/Fireball.tscn")
-@export var shoot_cooldown: float = 2.4
+@export var shoot_cooldown: float = 2.0
 
 var shoot_timer: float = 0.0
 
-func _ready() -> void:
+func _ready():
 	super._ready()
-	max_hp = 80
-	speed = 50.0
-	damage = 4
+	max_hp = 100
+	speed = 50.0 # Very slow
+	damage = 5
 	aggro_range = 600.0
-	attack_range = 60.0
+	attack_range = 60.0 # Large melee range
 
-func _behavior(delta: float, dist: float) -> void:
+func _behavior(delta: float, dist: float):
 	if dist < aggro_range:
+		# Shoot
 		shoot_timer -= delta
-		if shoot_timer <= 0.0:
+		if shoot_timer <= 0:
 			_shoot()
 			shoot_timer = shoot_cooldown
-
+			
 		if dist < attack_range:
 			_attack(delta)
 
-func _shoot() -> void:
-	if not fireball_scene or target == null:
+func _shoot():
+	if not fireball_scene:
 		return
-
-	var fireball := fireball_scene.instantiate()
+		
+	var fireball = fireball_scene.instantiate()
 	fireball.global_position = global_position
 	fireball.direction = (target.global_position - global_position).normalized()
 	get_parent().add_child(fireball)
 
-func die() -> void:
+func die():
+	# Drop lots of loot
 	for i in range(5):
-		var goat := preload("res://Godot/Scenes/Entities/Items/Goat.tscn").instantiate()
-		goat.global_position = global_position + Vector2(randf_range(-50.0, 50.0), randf_range(-50.0, 50.0))
-		get_parent().call_deferred("add_child", goat)
-
+		var goat = preload("res://Godot/Scenes/Entities/Items/Goat.tscn").instantiate()
+		goat.global_position = global_position + Vector2(randf_range(-50, 50), randf_range(-50, 50))
+		get_parent().add_child(goat)
+		
 	super.die()

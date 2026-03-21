@@ -1,0 +1,25 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://Godot/Scenes/Entities/Projectiles/Projectile.gd" id="1_arrow"]
+
+[sub_resource type="PlaceholderTexture2D" id="PlaceholderTexture2D_arrow"]
+size = Vector2(16, 4)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_arrow"]
+size = Vector2(16, 4)
+
+[node name="Arrow" type="Area2D"]
+collision_layer = 16
+collision_mask = 3
+script = ExtResource("1_arrow")
+speed = 400.0
+damage = 1
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+modulate = Color(0.2, 0.8, 0.2, 1)
+texture = SubResource("PlaceholderTexture2D_arrow")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("RectangleShape2D_arrow")
+
+[connection signal="body_entered" from="." to="." method="_on_body_entered"]

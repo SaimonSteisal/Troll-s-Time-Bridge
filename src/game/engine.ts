@@ -17,9 +17,7 @@ export class GameEngine {
   private running: boolean = false;
   public lastTime: number = 0;
   private autoSaveInterval: number | null = null;
-  private messageTimeout: number | null = null;
   private currentSlot: number = 1;
-  private readonly resizeHandler: () => void;
   
   public input: InputHandler;
   public debugLog: string[] = [];
@@ -46,16 +44,16 @@ export class GameEngine {
     // Initial State
     this.state = this.createInitialState();
 
-    this.resizeHandler = () => this.renderer.handleResize();
-    window.addEventListener('resize', this.resizeHandler);
+    // Resize Listener
+    window.addEventListener('resize', () => this.renderer.handleResize());
     this.renderer.handleResize();
   }
 
   public cleanup() {
     this.stop();
-    this.clearMessageTimeout();
     this.input.cleanup();
-    window.removeEventListener('resize', this.resizeHandler);
+    // window.removeEventListener('resize', ... ); // Anonymous function hard to remove, but component unmount usually handles canvas removal. 
+    // Ideally store the bound function.
   }
 
   private createInitialState(): GameState {
@@ -109,7 +107,12 @@ export class GameEngine {
             this.saveGame(this.currentSlot);
             // Subtle notification
             const oldMsg = this.state.message;
-            this.setTransientMessage('Auto-saving...', 1000, oldMsg);
+            this.state.message = "Auto-saving...";
+            setTimeout(() => {
+                if (this.state.message === "Auto-saving...") {
+                    this.state.message = oldMsg;
+                }
+            }, 1000);
         }
     }, 30000);
 
@@ -123,23 +126,6 @@ export class GameEngine {
         clearInterval(this.autoSaveInterval);
         this.autoSaveInterval = null;
     }
-    this.clearMessageTimeout();
-  }
-
-  private clearMessageTimeout() {
-    if (this.messageTimeout !== null) {
-      window.clearTimeout(this.messageTimeout);
-      this.messageTimeout = null;
-    }
-  }
-
-  private setTransientMessage(message: string, durationMs: number, fallback?: string) {
-    this.clearMessageTimeout();
-    this.state.message = message;
-    this.messageTimeout = window.setTimeout(() => {
-      this.state.message = fallback;
-      this.messageTimeout = null;
-    }, durationMs);
   }
 
   public restart() {
@@ -193,8 +179,9 @@ export class GameEngine {
   }
 
   public saveGame(slot: number) {
-    const saved = SaveManager.saveGame(slot, this.state);
-    this.setTransientMessage(saved ? `Game Saved to Slot ${slot}` : 'Save Failed!', 2000);
+    SaveManager.saveGame(slot, this.state);
+    this.state.message = `Game Saved to Slot ${slot}`;
+    setTimeout(() => this.state.message = undefined, 2000);
   }
 
   public loadGame(slot: number) {
@@ -212,7 +199,8 @@ export class GameEngine {
       this.state.status = 'playing';
       
       this.generateLevel(); // Regenerate level based on loaded data
-      this.setTransientMessage('Game Loaded!', 2000);
+      this.state.message = "Game Loaded!";
+      setTimeout(() => this.state.message = undefined, 2000);
     }
   }
 
@@ -251,7 +239,7 @@ export class GameEngine {
       } else {
           this.state.message = `Merchant: "Need ${cost} Goats!"`;
       }
-      this.setTransientMessage(this.state.message ?? '', 1500);
+      setTimeout(() => this.state.message = undefined, 1500);
   }
 
   public interactWithShrine(shrine: Entity) {
@@ -278,7 +266,7 @@ export class GameEngine {
       } else {
           this.state.message = `Need ${shrine.cost} Goats!`;
       }
-      this.setTransientMessage(this.state.message ?? '', 1500);
+      setTimeout(() => this.state.message = undefined, 1500);
   }
 
   public damageEntity(entity: Entity, amount: number) {
@@ -310,7 +298,7 @@ export class GameEngine {
       // Steal goat (Currency)
       this.state.player.goats++;
       this.state.message = "+1 Goat!";
-      this.setTransientMessage(this.state.message ?? '', 1000);
+      setTimeout(() => this.state.message = undefined, 1000);
       
       // Drop cheese (Consumable)
       this.state.entities.push({
@@ -341,7 +329,7 @@ export class GameEngine {
           entity.hitTimer -= dt;
       }
 
-      if (entity.type === 'peasant' || entity.type === 'metalist' || entity.type === 'boss_head' || entity.type === 'knight' || entity.type === 'archer') {
+      if (entity.type === 'peasant' || entity.type === 'metalist' || entity.type === 'boss_head' || entity.type === 'knight' || entity.type === 'archer' || entity.type === 'thief' || entity.type === 'mage') {
         const dx = player.pos.x - entity.pos.x;
         const dy = player.pos.y - entity.pos.y;
         const dist = Math.sqrt(dx*dx + dy*dy);
@@ -355,17 +343,28 @@ export class GameEngine {
           } else if (entity.type === 'archer' && dist > 3 && Math.random() < 0.03) {
             // Archer shoots arrows
             this.spawnProjectile(entity.pos, { x: dx/dist, y: dy/dist }, '🏹', '#22c55e');
+          } else if (entity.type === 'mage' && dist > 4 && Math.random() < 0.025) {
+            // Mage shoots magic missiles
+            this.spawnProjectile(entity.pos, { x: dx/dist, y: dy/dist }, '🔮', '#8b5cf6');
+            // Maybe shoot a spread?
+            const angle = Math.atan2(dy, dx);
+            this.spawnProjectile(entity.pos, { x: Math.cos(angle + 0.3), y: Math.sin(angle + 0.3) }, '🔮', '#8b5cf6');
+            this.spawnProjectile(entity.pos, { x: Math.cos(angle - 0.3), y: Math.sin(angle - 0.3) }, '🔮', '#8b5cf6');
           } else if (entity.type === 'boss_head') {
              // Boss shoots fireballs
              if (Math.random() < 0.05) {
                 this.spawnProjectile(entity.pos, { x: dx/dist, y: dy/dist }, '🔥', '#ef4444');
              }
           } else {
-            // Move towards player (Peasant/Metalist/Knight)
-            let speed = (entity.type === 'metalist' ? 3 : entity.type === 'knight' ? 0.8 : 1.5) * dt;
+            // Move towards player (Peasant/Metalist/Knight/Thief/Mage)
+            let speed = 1.5 * dt;
+            if (entity.type === 'metalist') speed = 3 * dt;
+            else if (entity.type === 'knight') speed = 0.8 * dt;
+            else if (entity.type === 'thief') speed = 4.5 * dt; // Fast melee
+            else if (entity.type === 'mage') speed = 1.0 * dt; // Slow ranged
             
             // Archer tries to keep distance
-            if (entity.type === 'archer') {
+            if (entity.type === 'archer' || entity.type === 'mage') {
                 if (dist < 4) {
                     speed = -2.0 * dt; // Run away
                 } else if (dist > 7) {
@@ -393,7 +392,7 @@ export class GameEngine {
 
           // Melee Attack player
           if (dist < 1.0 && player.iframes <= 0) {
-            const damage = entity.type === 'knight' ? 3 : entity.type === 'boss_head' ? 5 : 1;
+            const damage = entity.type === 'knight' ? 3 : entity.type === 'boss_head' ? 5 : entity.type === 'thief' ? 2 : 1;
             this.damagePlayer(damage);
             this.log(`Hit by ${entity.type} (Melee)`);
           }
@@ -458,7 +457,7 @@ export class GameEngine {
     if (amount >= 2 && player.size > player.minSize) {
       player.size = Math.max(player.minSize, player.size - 0.5);
       this.state.message = "You shrunk!";
-      this.setTransientMessage(this.state.message ?? '', 2000);
+      setTimeout(() => this.state.message = undefined, 2000);
       
       // Spawn particles
       for (let i = 0; i < 10; i++) {

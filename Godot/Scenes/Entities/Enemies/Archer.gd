@@ -49,4 +49,4 @@ func _attack(delta: float):
 			proj.global_position = global_position
 			proj.direction = (target.global_position - global_position).normalized()
 			proj.rotation = proj.direction.angle()
-			get_tree().current_scene.add_child(proj)
+			get_parent().add_child(proj)

@@ -6,13 +6,13 @@ signal collected
 @export var value: int = 1
 @export var type: String = "cheese"
 
-func _ready() -> void:
-	body_entered.connect(_on_body_entered)
+func _ready():
+	connect("body_entered", _on_body_entered)
 
-func _on_body_entered(body: Node2D) -> void:
+func _on_body_entered(body: Node2D):
 	if body.is_in_group("player"):
 		_collect(body)
 
-func _collect(_player: Node2D) -> void:
+func _collect(player: Node2D):
 	collected.emit()
 	queue_free()

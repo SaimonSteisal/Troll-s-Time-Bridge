@@ -1,12 +1,12 @@
-[gd_scene load_steps=1 format=3]
+[gd_scene load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://Godot/Scenes/UI/HUD.gd" id="1_hud"]
+[ext_resource type="PackedScene" path="res://Godot/Scenes/UI/VirtualJoystick.tscn" id="2_joystick"]
 
 [node name="HUD" type="CanvasLayer"]
-unique_name_in_owner = true
 script = ExtResource("1_hud")
 
-[node name="Root" type="Control" parent="."]
+[node name="Control" type="Control" parent="."]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -15,92 +15,156 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 
-[node name="TopLeftMargin" type="MarginContainer" parent="Root"]
+[node name="TopLeft" type="MarginContainer" parent="Control"]
 layout_mode = 1
-offset_right = 260.0
-offset_bottom = 96.0
+offset_right = 300.0
+offset_bottom = 100.0
 theme_override_constants/margin_left = 20
 theme_override_constants/margin_top = 20
 
-[node name="Panel" type="PanelContainer" parent="Root/TopLeftMargin"]
+[node name="HBoxContainer" type="HBoxContainer" parent="Control/TopLeft"]
 layout_mode = 2
 
-[node name="VBoxContainer" type="VBoxContainer" parent="Root/TopLeftMargin/Panel"]
+[node name="IconBg" type="ColorRect" parent="Control/TopLeft/HBoxContainer"]
+custom_minimum_size = Vector2(64, 64)
 layout_mode = 2
-theme_override_constants/separation = 6
+color = Color(0.0627, 0.3216, 0.2118, 0.8)
 
-[node name="HealthLabel" type="Label" parent="Root/TopLeftMargin/Panel/VBoxContainer"]
-layout_mode = 2
-text = "Health"
+[node name="IconLabel" type="Label" parent="Control/TopLeft/HBoxContainer/IconBg"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_font_sizes/font_size = 32
+text = "👹"
+horizontal_alignment = 1
+vertical_alignment = 1
 
-[node name="HealthBar" type="TextureProgressBar" parent="Root/TopLeftMargin/Panel/VBoxContainer"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(220, 20)
+[node name="VBoxContainer" type="VBoxContainer" parent="Control/TopLeft/HBoxContainer"]
 layout_mode = 2
+alignment = 1
+
+[node name="HPContainer" type="HBoxContainer" parent="Control/TopLeft/HBoxContainer/VBoxContainer"]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="Control/TopLeft/HBoxContainer/VBoxContainer/HPContainer"]
+custom_minimum_size = Vector2(40, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.937, 0.267, 0.267, 1)
+text = "HP"
+
+[node name="HealthBar" type="ProgressBar" parent="Control/TopLeft/HBoxContainer/VBoxContainer/HPContainer"]
+custom_minimum_size = Vector2(150, 16)
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_colors/font_color = Color(0, 0, 0, 0)
 value = 100.0
-nine_patch_stretch = true
-tint_progress = Color(0.937255, 0.266667, 0.266667, 1)
+show_percentage = false
 
-[node name="HealthValueLabel" type="Label" parent="Root/TopLeftMargin/Panel/VBoxContainer"]
-unique_name_in_owner = true
+[node name="HPLabel" type="Label" parent="Control/TopLeft/HBoxContainer/VBoxContainer/HPContainer"]
 layout_mode = 2
-text = "HP 0 / 0 (0%)"
+text = "20/20"
 
-[node name="TopRightMargin" type="MarginContainer" parent="Root"]
+[node name="SizeContainer" type="HBoxContainer" parent="Control/TopLeft/HBoxContainer/VBoxContainer"]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="Control/TopLeft/HBoxContainer/VBoxContainer/SizeContainer"]
+custom_minimum_size = Vector2(40, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.98, 0.8, 0.2, 1)
+text = "SIZE"
+
+[node name="SizeBar" type="ProgressBar" parent="Control/TopLeft/HBoxContainer/VBoxContainer/SizeContainer"]
+custom_minimum_size = Vector2(150, 8)
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_colors/font_color = Color(0, 0, 0, 0)
+max_value = 3.0
+value = 1.0
+show_percentage = false
+
+[node name="TopRight" type="MarginContainer" parent="Control"]
 layout_mode = 1
 anchors_preset = 1
 anchor_left = 1.0
 anchor_right = 1.0
-offset_left = -220.0
-offset_bottom = 88.0
+offset_left = -250.0
+offset_bottom = 150.0
 grow_horizontal = 0
 theme_override_constants/margin_top = 20
 theme_override_constants/margin_right = 20
 
-[node name="Panel" type="PanelContainer" parent="Root/TopRightMargin"]
+[node name="VBoxContainer" type="VBoxContainer" parent="Control/TopRight"]
 layout_mode = 2
 
-[node name="VBoxContainer" type="VBoxContainer" parent="Root/TopRightMargin/Panel"]
+[node name="EraPanel" type="ColorRect" parent="Control/TopRight/VBoxContainer"]
+custom_minimum_size = Vector2(200, 80)
 layout_mode = 2
+color = Color(0, 0, 0, 0.6)
 
-[node name="HBoxContainer" type="HBoxContainer" parent="Root/TopRightMargin/Panel/VBoxContainer"]
-layout_mode = 2
+[node name="VBoxContainer" type="VBoxContainer" parent="Control/TopRight/VBoxContainer/EraPanel"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+alignment = 1
 
-[node name="GoatsTitleLabel" type="Label" parent="Root/TopRightMargin/Panel/VBoxContainer/HBoxContainer"]
+[node name="EraLabel" type="Label" parent="Control/TopRight/VBoxContainer/EraPanel/VBoxContainer"]
 layout_mode = 2
-text = "Goats:"
+theme_override_colors/font_color = Color(0.2, 0.8, 0.4, 1)
+theme_override_font_sizes/font_size = 20
+text = "Medieval"
+horizontal_alignment = 2
 
-[node name="GoatLabel" type="Label" parent="Root/TopRightMargin/Panel/VBoxContainer/HBoxContainer"]
-unique_name_in_owner = true
+[node name="StageLabel" type="Label" parent="Control/TopRight/VBoxContainer/EraPanel/VBoxContainer"]
 layout_mode = 2
+theme_override_colors/font_color = Color(0.6, 0.6, 0.6, 1)
+text = "CH 1 • LVL 1"
+horizontal_alignment = 2
+
+[node name="GoatsPanel" type="ColorRect" parent="Control/TopRight/VBoxContainer"]
+custom_minimum_size = Vector2(100, 40)
+layout_mode = 2
+size_flags_horizontal = 8
+color = Color(0, 0, 0, 0.6)
+
+[node name="HBoxContainer" type="HBoxContainer" parent="Control/TopRight/VBoxContainer/GoatsPanel"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+alignment = 1
+
+[node name="Icon" type="Label" parent="Control/TopRight/VBoxContainer/GoatsPanel/HBoxContainer"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+text = "🐐"
+
+[node name="GoatLabel" type="Label" parent="Control/TopRight/VBoxContainer/GoatsPanel/HBoxContainer"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
 text = "0"
 
-[node name="TotalGoatsLabel" type="Label" parent="Root/TopRightMargin/Panel/VBoxContainer"]
-unique_name_in_owner = true
-layout_mode = 2
-text = "Total: 0"
-
-[node name="TopCenterMargin" type="MarginContainer" parent="Root"]
+[node name="PauseButton" type="Button" parent="Control"]
 layout_mode = 1
-anchors_preset = 5
-anchor_left = 0.5
-anchor_right = 0.5
-offset_left = -110.0
-offset_right = 110.0
-offset_bottom = 52.0
-grow_horizontal = 2
-theme_override_constants/margin_top = 20
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -70.0
+offset_top = 160.0
+offset_right = -20.0
+offset_bottom = 210.0
+grow_horizontal = 0
+theme_override_font_sizes/font_size = 24
+text = "⏸️"
 
-[node name="StagePanel" type="PanelContainer" parent="Root/TopCenterMargin"]
-layout_mode = 2
-
-[node name="StageLabel" type="Label" parent="Root/TopCenterMargin/StagePanel"]
-unique_name_in_owner = true
-layout_mode = 2
-text = "Bridge 1 - Stage 1"
-horizontal_alignment = 1
-
-[node name="CenterContainer" type="CenterContainer" parent="Root"]
+[node name="CenterContainer" type="CenterContainer" parent="Control"]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -109,9 +173,32 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 
-[node name="MessageLabel" type="Label" parent="Root/CenterContainer"]
-unique_name_in_owner = true
+[node name="MessageLabel" type="Label" parent="Control/CenterContainer"]
 visible = false
 layout_mode = 2
 theme_override_font_sizes/font_size = 32
 text = "Message"
+
+[node name="VirtualJoystickLeft" parent="Control" instance=ExtResource("2_joystick")]
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_right = 0.0
+offset_left = 40.0
+offset_top = -200.0
+offset_right = 240.0
+offset_bottom = 0.0
+grow_horizontal = 1
+action_prefix = "move_"
+
+[node name="VirtualJoystickRight" parent="Control" instance=ExtResource("2_joystick")]
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+offset_left = -240.0
+offset_top = -200.0
+offset_right = -40.0
+offset_bottom = 0.0
+grow_horizontal = 0
+action_prefix = "aim_"

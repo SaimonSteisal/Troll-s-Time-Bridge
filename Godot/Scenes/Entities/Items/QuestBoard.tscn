@@ -1,0 +1,30 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://Godot/Scenes/Entities/Items/QuestBoard.gd" id="1_quest"]
+
+[sub_resource type="PlaceholderTexture2D" id="PlaceholderTexture2D_quest"]
+size = Vector2(48, 48)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_quest"]
+size = Vector2(48, 48)
+
+[node name="QuestBoard" type="Area2D"]
+collision_layer = 8
+collision_mask = 2
+script = ExtResource("1_quest")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+modulate = Color(0.831373, 0.831373, 0.847059, 1)
+texture = SubResource("PlaceholderTexture2D_quest")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("RectangleShape2D_quest")
+
+[node name="Label" type="Label" parent="."]
+offset_left = -24.0
+offset_top = -48.0
+offset_right = 24.0
+offset_bottom = -25.0
+text = "📜"
+horizontal_alignment = 1
+vertical_alignment = 1

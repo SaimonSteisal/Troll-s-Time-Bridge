@@ -146,30 +146,42 @@ export class LevelGenerator {
     const enemyCount = 5 + state.level.stage * 2;
     for (let i = 0; i < enemyCount; i++) {
       const rand = Math.random();
-      let type: 'peasant' | 'metalist' | 'knight' | 'archer' = 'peasant';
+      let type: 'peasant' | 'metalist' | 'knight' | 'archer' | 'thief' | 'mage' = 'peasant';
       let sprite = '👨‍🌾';
       let color = '#d97706';
       let hp = 20;
       let size = 1;
 
       if (state.level.stage > 1) {
-          if (rand > 0.8) {
+          if (rand > 0.85) {
               type = 'metalist';
               sprite = '🎸';
               color = '#000';
               hp = 40;
-          } else if (rand > 0.6) {
+          } else if (rand > 0.7) {
               type = 'knight';
               sprite = '🛡️';
               color = '#94a3b8';
               hp = 60;
               size = 1.2;
-          } else if (rand > 0.4) {
+          } else if (rand > 0.55) {
               type = 'archer';
               sprite = '🏹';
               color = '#22c55e';
               hp = 15;
               size = 0.8;
+          } else if (rand > 0.4) {
+              type = 'mage';
+              sprite = '🧙';
+              color = '#8b5cf6';
+              hp = 25;
+              size = 0.9;
+          } else if (rand > 0.25) {
+              type = 'thief';
+              sprite = '🥷';
+              color = '#334155';
+              hp = 10;
+              size = 0.7;
           }
       }
 

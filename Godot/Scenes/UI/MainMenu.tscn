@@ -1,20 +1,17 @@
 [gd_scene load_steps=2 format=3]
 
 [ext_resource type="Script" path="res://Godot/Scenes/UI/MainMenu.gd" id="1_menu"]
-[ext_resource type="Script" path="res://Godot/Scenes/UI/SettingsMenu.gd" id="2_settings"]
 
-[node name="MainMenu" type="CanvasLayer"]
-script = ExtResource("1_menu")
-
-[node name="Root" type="Control" parent="."]
+[node name="MainMenu" type="Control"]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+script = ExtResource("1_menu")
 
-[node name="Background" type="ColorRect" parent="Root"]
+[node name="ColorRect" type="ColorRect" parent="."]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -23,128 +20,45 @@ grow_horizontal = 2
 grow_vertical = 2
 color = Color(0.0470588, 0.0392157, 0.0352941, 1)
 
-[node name="CenterContainer" type="CenterContainer" parent="Root"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-
-[node name="MarginContainer" type="MarginContainer" parent="Root/CenterContainer"]
-layout_mode = 2
-custom_minimum_size = Vector2(460, 380)
-theme_override_constants/margin_left = 24
-theme_override_constants/margin_top = 24
-theme_override_constants/margin_right = 24
-theme_override_constants/margin_bottom = 24
-
-[node name="Panel" type="PanelContainer" parent="Root/CenterContainer/MarginContainer"]
-layout_mode = 2
-
-[node name="VBoxContainer" type="VBoxContainer" parent="Root/CenterContainer/MarginContainer/Panel"]
-layout_mode = 2
-theme_override_constants/separation = 20
-
-[node name="TitleLabel" type="Label" parent="Root/CenterContainer/MarginContainer/Panel/VBoxContainer"]
-layout_mode = 2
-theme_override_font_sizes/font_size = 48
-text = "Troll's Time Bridge"
-horizontal_alignment = 1
-
-[node name="SubtitleLabel" type="Label" parent="Root/CenterContainer/MarginContainer/Panel/VBoxContainer"]
-layout_mode = 2
-text = "Godot 4.6 Global UI Shell"
-horizontal_alignment = 1
-
-[node name="PlayButton" type="Button" parent="Root/CenterContainer/MarginContainer/Panel/VBoxContainer"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 54)
-layout_mode = 2
-text = "PLAY"
-
-[node name="SettingsButton" type="Button" parent="Root/CenterContainer/MarginContainer/Panel/VBoxContainer"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 54)
-layout_mode = 2
-text = "SETTINGS"
-
-[node name="ExitButton" type="Button" parent="Root/CenterContainer/MarginContainer/Panel/VBoxContainer"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 54)
-layout_mode = 2
-text = "EXIT"
-
-[node name="SettingsScrim" type="ColorRect" parent="Root"]
-visible = false
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-color = Color(0, 0, 0, 0.45)
-
-[node name="SettingsMenu" type="PanelContainer" parent="Root"]
-unique_name_in_owner = true
-visible = false
-custom_minimum_size = Vector2(360, 260)
+[node name="VBoxContainer" type="VBoxContainer" parent="."]
 layout_mode = 1
 anchors_preset = 8
 anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -180.0
-offset_top = -130.0
-offset_right = 180.0
-offset_bottom = 130.0
+offset_left = -250.0
+offset_top = -150.0
+offset_right = 250.0
+offset_bottom = 150.0
 grow_horizontal = 2
 grow_vertical = 2
-script = ExtResource("2_settings")
+theme_override_constants/separation = 20
 
-[node name="MarginContainer" type="MarginContainer" parent="Root/SettingsMenu"]
+[node name="Label" type="Label" parent="VBoxContainer"]
 layout_mode = 2
-theme_override_constants/margin_left = 16
-theme_override_constants/margin_top = 16
-theme_override_constants/margin_right = 16
-theme_override_constants/margin_bottom = 16
-
-[node name="VBoxContainer" type="VBoxContainer" parent="Root/SettingsMenu/MarginContainer"]
-layout_mode = 2
-theme_override_constants/separation = 12
-
-[node name="TitleLabel" type="Label" parent="Root/SettingsMenu/MarginContainer/VBoxContainer"]
-layout_mode = 2
-text = "Settings"
+theme_override_colors/font_color = Color(0.0627, 0.725, 0.505, 1)
+theme_override_font_sizes/font_size = 64
+text = "TROLL'S TIME BRIDGE"
 horizontal_alignment = 1
 
-[node name="VolumeLabel" type="Label" parent="Root/SettingsMenu/MarginContainer/VBoxContainer"]
+[node name="PlayButton" type="Button" parent="VBoxContainer"]
+custom_minimum_size = Vector2(200, 60)
 layout_mode = 2
-text = "Master Volume"
+size_flags_horizontal = 4
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+text = "PLAY"
 
-[node name="VolumeSlider" type="HSlider" parent="Root/SettingsMenu/MarginContainer/VBoxContainer"]
-unique_name_in_owner = true
+[node name="SettingsButton" type="Button" parent="VBoxContainer"]
+custom_minimum_size = Vector2(200, 60)
 layout_mode = 2
-min_value = 0.0
-max_value = 1.0
-step = 0.01
-value = 1.0
+size_flags_horizontal = 4
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+text = "SETTINGS"
 
-[node name="VolumeValueLabel" type="Label" parent="Root/SettingsMenu/MarginContainer/VBoxContainer"]
-unique_name_in_owner = true
+[node name="ExitButton" type="Button" parent="VBoxContainer"]
+custom_minimum_size = Vector2(200, 60)
 layout_mode = 2
-text = "100%"
-horizontal_alignment = 1
-
-[node name="WindowModeCheckButton" type="CheckButton" parent="Root/SettingsMenu/MarginContainer/VBoxContainer"]
-unique_name_in_owner = true
-layout_mode = 2
-text = "Windowed"
-
-[node name="CloseButton" type="Button" parent="Root/SettingsMenu/MarginContainer/VBoxContainer"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 44)
-layout_mode = 2
-text = "CLOSE"
+size_flags_horizontal = 4
+theme_override_colors/font_color = Color(1, 0.6, 0.6, 1)
+text = "EXIT"

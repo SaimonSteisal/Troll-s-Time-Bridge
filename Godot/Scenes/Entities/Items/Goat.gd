@@ -1,17 +1,18 @@
 extends Item
 class_name Goat
 
-const CHEESE_SCENE: PackedScene = preload("res://Godot/Scenes/Entities/Items/Cheese.tscn")
-
-func _ready() -> void:
+func _ready():
 	super._ready()
 	type = "goat"
 	value = 1
 
-func _collect(player: Node2D) -> void:
-	GameManager.add_goats(value)
-	var cheese: Node2D = CHEESE_SCENE.instantiate() as Node2D
-	if cheese != null:
+func _collect(player: Node2D):
+	GameManager.goats += value
+	# Drop cheese
+	var cheese_scene = preload("res://Scenes/Entities/Items/Cheese.tscn")
+	if cheese_scene:
+		var cheese = cheese_scene.instantiate()
 		cheese.global_position = global_position
-		get_parent().call_deferred("add_child", cheese)
+		get_parent().add_child(cheese)
+		
 	super._collect(player)

@@ -1,55 +1,84 @@
 extends CanvasLayer
 
-@onready var health_bar: TextureProgressBar = %HealthBar
-@onready var health_label: Label = %HealthValueLabel
-@onready var goat_label: Label = %GoatLabel
-@onready var total_goats_label: Label = %TotalGoatsLabel
-@onready var message_label: Label = %MessageLabel
-@onready var stage_label: Label = %StageLabel
+@onready var health_bar: ProgressBar = $Control/TopLeft/HBoxContainer/VBoxContainer/HPContainer/HealthBar
+@onready var hp_label: Label = $Control/TopLeft/HBoxContainer/VBoxContainer/HPContainer/HPLabel
+@onready var size_bar: ProgressBar = $Control/TopLeft/HBoxContainer/VBoxContainer/SizeContainer/SizeBar
+@onready var icon_label: Label = $Control/TopLeft/HBoxContainer/IconBg/IconLabel
 
+@onready var goat_label: Label = $Control/TopRight/VBoxContainer/GoatsPanel/HBoxContainer/GoatLabel
+@onready var era_label: Label = $Control/TopRight/VBoxContainer/EraPanel/VBoxContainer/EraLabel
+@onready var stage_label: Label = $Control/TopRight/VBoxContainer/EraPanel/VBoxContainer/StageLabel
 
-func _ready() -> void:
-	process_mode = Node.PROCESS_MODE_ALWAYS
-	GameManager.goats_changed.connect(_on_goats_changed)
-	GameManager.health_changed.connect(_on_health_changed)
-	GameManager.stage_changed.connect(_on_stage_changed)
+@onready var message_label: Label = $Control/CenterContainer/MessageLabel
+@onready var pause_button: Button = $Control/PauseButton
+
+var player_node: Node2D = null
+
+func _ready():
+	# Connect signals
+	GameManager.connect("goats_changed", _on_goats_changed)
+	GameManager.connect("cheese_changed", _on_cheese_changed)
+	GameManager.connect("health_changed", _on_health_changed)
+	
+	pause_button.pressed.connect(_on_pause_pressed)
+	
+	# Find player to connect health signal
+	player_node = get_tree().get_first_node_in_group("player")
+	if player_node:
+		player_node.connect("health_changed", _on_health_changed)
+		# Init values
+		health_bar.max_value = GameManager.player_stats.max_hp
+		health_bar.value = GameManager.current_hp
+		hp_label.text = "%d/%d" % [GameManager.current_hp, GameManager.player_stats.max_hp]
+		
+		size_bar.max_value = GameManager.player_stats.max_size
+		size_bar.value = player_node.scale.x
+	
 	_on_goats_changed(GameManager.goats)
-	_on_health_changed(GameManager.current_hp, GameManager.get_max_hp())
-	_on_stage_changed(GameManager.current_bridge, GameManager.current_stage)
+	_update_stage_label()
+	
+	# Update Era label
+	var eras = ["Medieval", "Future", "Cyberpunk", "Prehistoric"]
+	if GameManager.current_era_index < eras.size():
+		era_label.text = eras[GameManager.current_era_index]
+	else:
+		era_label.text = "Era " + str(GameManager.current_era_index)
 
+func _process(_delta):
+	if player_node and is_instance_valid(player_node):
+		size_bar.value = player_node.scale.x
 
-func _on_goats_changed(amount: int) -> void:
+func _on_goats_changed(amount: int):
 	goat_label.text = str(amount)
-	total_goats_label.text = "Total: %d" % GameManager.total_goats_collected
 
+func _on_cheese_changed(_amount: int):
+	pass
 
-func _on_health_changed(new_hp: int, max_hp: int) -> void:
+func _on_health_changed(new_hp: int, max_hp: int):
 	health_bar.max_value = max_hp
-	var tween: Tween = create_tween()
-	tween.tween_property(health_bar, "value", new_hp, 0.18)
-	var health_ratio: float = 0.0 if max_hp <= 0 else float(new_hp) / float(max_hp)
-	health_bar.tint_progress = _get_health_color(health_ratio)
-	health_label.text = "HP %d / %d  (%d%%)" % [new_hp, max_hp, int(round(health_ratio * 100.0))]
-	health_label.modulate = Color.WHITE if health_ratio > 0.35 else Color(1.0, 0.85, 0.65)
+	var tween = create_tween()
+	tween.tween_property(health_bar, "value", new_hp, 0.2)
+	hp_label.text = "%d/%d" % [new_hp, max_hp]
+	
+	if new_hp <= 0:
+		icon_label.text = "💀"
+	else:
+		icon_label.text = "👹"
 
-
-func _get_health_color(health_ratio: float) -> Color:
-	if health_ratio > 0.65:
-		return Color(0.29, 0.83, 0.43)
-	if health_ratio > 0.35:
-		return Color(0.96, 0.76, 0.27)
-	return Color(0.93, 0.27, 0.27)
-
-
-func _on_stage_changed(current_bridge: int, current_stage: int) -> void:
-	stage_label.text = "Bridge %d - Stage %d" % [current_bridge, current_stage]
-
-
-func show_message(text: String, duration: float = 2.0) -> void:
+func show_message(text: String, duration: float = 2.0):
 	message_label.text = text
 	message_label.modulate.a = 1.0
 	message_label.visible = true
-	var tween: Tween = create_tween()
+	
+	var tween = create_tween()
 	tween.tween_interval(duration)
 	tween.tween_property(message_label, "modulate:a", 0.0, 0.5)
-	tween.tween_callback(func() -> void: message_label.visible = false)
+	tween.tween_callback(func(): message_label.visible = false)
+
+func _update_stage_label():
+	stage_label.text = "CH %d • LVL %d" % [GameManager.current_bridge, GameManager.current_stage]
+
+func _on_pause_pressed():
+	var pause_menu = get_tree().root.get_node_or_null("Hub/PauseMenu")
+	if pause_menu and pause_menu.has_method("toggle_pause"):
+		pause_menu.toggle_pause()

@@ -1,42 +1,37 @@
 extends CanvasLayer
 
-@onready var resume_button: Button = $Control/VBoxContainer/ResumeButton
-@onready var restart_button: Button = $Control/VBoxContainer/RestartButton
-@onready var quit_button: Button = $Control/VBoxContainer/QuitButton
+@onready var resume_button: Button = $Control/Panel/VBoxContainer/ResumeButton
+@onready var save_button: Button = $Control/Panel/VBoxContainer/SaveButton
+@onready var quit_button: Button = $Control/Panel/VBoxContainer/QuitButton
 
-
-func _ready() -> void:
+func _ready():
 	visible = false
-	process_mode = Node.PROCESS_MODE_ALWAYS
 	resume_button.pressed.connect(_on_resume_pressed)
-	restart_button.pressed.connect(_on_restart_pressed)
+	save_button.pressed.connect(_on_save_pressed)
 	quit_button.pressed.connect(_on_quit_pressed)
 
-
-func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed("ui_cancel"):
+func _input(event):
+	if event.is_action_pressed("ui_cancel"): # Escape
 		toggle_pause()
-		get_viewport().set_input_as_handled()
 
-
-func toggle_pause() -> void:
-	var tree: SceneTree = get_tree()
-	tree.paused = not tree.paused
-	visible = tree.paused
-	GameManager.set_game_state(GameManager.GameState.PAUSED if tree.paused else GameManager.GameState.IN_LEVEL)
+func toggle_pause():
+	get_tree().paused = not get_tree().paused
+	visible = get_tree().paused
+	
 	if visible:
 		resume_button.grab_focus()
 
-
-func _on_resume_pressed() -> void:
+func _on_resume_pressed():
 	toggle_pause()
 
+func _on_save_pressed():
+	GameManager.save_game()
+	# Optionally show a message that the game was saved
+	var hud = get_tree().root.get_node_or_null("Hub/CanvasLayer/HUD")
+	if hud and hud.has_method("show_message"):
+		hud.show_message("GAME SAVED")
+	toggle_pause()
 
-func _on_restart_pressed() -> void:
-	get_tree().paused = false
-	GameManager.go_to_hub()
-
-
-func _on_quit_pressed() -> void:
-	get_tree().paused = false
-	GameManager.go_to_main_menu()
+func _on_quit_pressed():
+	toggle_pause()
+	get_tree().change_scene_to_file("res://Godot/Scenes/UI/MainMenu.tscn")

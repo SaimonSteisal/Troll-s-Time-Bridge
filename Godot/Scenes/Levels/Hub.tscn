@@ -1,39 +1,24 @@
-[gd_scene load_steps=8 format=3]
+[gd_scene load_steps=2 format=3]
 
 [ext_resource type="Script" path="res://Godot/Scenes/Levels/Hub.gd" id="1_hub"]
-[ext_resource type="PackedScene" path="res://Godot/Scenes/Entities/Player.tscn" id="2_player"]
-[ext_resource type="PackedScene" path="res://Godot/Scenes/UI/HUD.tscn" id="3_hud"]
-[ext_resource type="PackedScene" path="res://Godot/Scenes/UI/VirtualJoystick.tscn" id="4_joystick"]
-[ext_resource type="PackedScene" path="res://Godot/Scenes/UI/PauseMenu.tscn" id="5_pause"]
-[ext_resource type="PackedScene" path="res://Godot/Scenes/UI/GameOver.tscn" id="6_gameover"]
-[ext_resource type="PackedScene" path="res://Godot/Scenes/UI/DebugOverlay.tscn" id="7_debug"]
 
 [node name="Hub" type="Node2D"]
 script = ExtResource("1_hub")
 
-[node name="FloorLayer" type="TileMapLayer" parent="."]
-
-[node name="WallLayer" type="TileMapLayer" parent="."]
-z_index = 1
+[node name="TileMap" type="TileMap" parent="."]
+format = 2
 
 [node name="Entities" type="Node2D" parent="."]
 
-[node name="Markers" type="Node2D" parent="."]
-
-[node name="Exits" type="Node2D" parent="."]
-
-[node name="Player" parent="." instance=ExtResource("2_player")]
+[node name="Player" parent="." instance=ExtResource("res://Godot/Scenes/Entities/Player.tscn")]
 position = Vector2(480, 480)
 
 [node name="CanvasLayer" type="CanvasLayer" parent="."]
 
-[node name="HUD" parent="CanvasLayer" instance=ExtResource("3_hud")]
+[node name="HUD" parent="CanvasLayer" instance=ExtResource("res://Godot/Scenes/UI/HUD.tscn")]
 
-[node name="VirtualJoystick" parent="CanvasLayer" instance=ExtResource("4_joystick")]
+[node name="PauseMenu" parent="." instance=ExtResource("res://Godot/Scenes/UI/PauseMenu.tscn")]
 
-[node name="DebugOverlay" parent="CanvasLayer" instance=ExtResource("7_debug")]
-tracked_player_path = NodePath("../../Player")
+[node name="LevelSelect" parent="." instance=ExtResource("res://Godot/Scenes/UI/LevelSelect.tscn")]
 
-[node name="PauseMenu" parent="." instance=ExtResource("5_pause")]
-
-[node name="GameOver" parent="." instance=ExtResource("6_gameover")]
+[node name="GameOver" parent="." instance=ExtResource("res://Godot/Scenes/UI/GameOver.tscn")]

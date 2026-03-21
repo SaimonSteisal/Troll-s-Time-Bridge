@@ -1,4 +1,4 @@
-export type EntityType = 'player' | 'wall' | 'floor' | 'cheese' | 'goat' | 'peasant' | 'metalist' | 'knight' | 'archer' | 'bridge' | 'portal' | 'secret_wall' | 'projectile' | 'boss_head' | 'upgrade_shrine' | 'goat_pen' | 'merchant' | 'quest_board' | 'level_select';
+export type EntityType = 'player' | 'wall' | 'floor' | 'cheese' | 'goat' | 'peasant' | 'metalist' | 'knight' | 'archer' | 'thief' | 'mage' | 'bridge' | 'portal' | 'secret_wall' | 'projectile' | 'boss_head' | 'upgrade_shrine' | 'goat_pen' | 'merchant' | 'quest_board' | 'level_select';
 
 export interface Vector2 {
   x: number;

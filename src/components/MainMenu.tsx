@@ -81,8 +81,7 @@ export const MainMenu: React.FC<MainMenuProps> = ({ onStart }) => {
 
   return (
     <div className="flex flex-col items-center justify-center h-screen bg-stone-950 text-white font-mono relative overflow-hidden">
-      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top,_rgba(16,185,129,0.18),_transparent_45%),linear-gradient(180deg,_rgba(255,255,255,0.04),_transparent_35%)]" />
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-emerald-950/30 to-transparent" />
+      <div className="absolute inset-0 opacity-20 bg-[url('https://www.transparenttextures.com/patterns/dark-matter.png')] pointer-events-none"></div>
       
       <motion.div 
         initial={{ y: -50, opacity: 0 }}

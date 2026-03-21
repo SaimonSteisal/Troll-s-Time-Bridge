@@ -1,5 +1,6 @@
 extends Area2D
 class_name UpgradeShrine
+const EntityMarker = preload("res://Godot/Scripts/EntityMarker.gd")
 
 @export var cost: int = 5
 @export var upgrade_type: String = "max_hp" # max_hp, strength, max_size
@@ -10,6 +11,7 @@ class_name UpgradeShrine
 func _ready() -> void:
 	connect("body_entered", _on_body_entered)
 	_update_label()
+	EntityMarker.attach(self, "⛩️", Vector2(-24.0, -74.0))
 
 func _update_label() -> void:
 	label.text = "%d 🐐" % cost

@@ -12,6 +12,8 @@ radius = 8.0
 collision_layer = 8
 collision_mask = 2
 script = ExtResource("1_cheese")
+placeholder_emoji = "🧀"
+emoji_marker_offset = Vector2(-16, -30)
 
 [node name="Sprite2D" type="Sprite2D" parent="."]
 modulate = Color(0.984314, 0.74902, 0.141176, 1)

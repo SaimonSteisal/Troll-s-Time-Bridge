@@ -1,5 +1,6 @@
 extends Area2D
 class_name Merchant
+const EntityMarker = preload("res://Godot/Scripts/EntityMarker.gd")
 
 @export var cost: int = 5
 
@@ -8,6 +9,7 @@ class_name Merchant
 func _ready() -> void:
 	body_entered.connect(_on_body_entered)
 	_update_label()
+	EntityMarker.attach(self, "🧙", Vector2(-24.0, -74.0))
 
 func _update_label() -> void:
 	label.text = "%d 🐐" % cost

@@ -1,6 +1,5 @@
 extends Area2D
 class_name Projectile
-const EntityMarker = preload("res://Godot/Scripts/EntityMarker.gd")
 
 @export var speed: float = 300.0
 @export var damage: int = 2
@@ -14,17 +13,17 @@ func _ready() -> void:
 	body_entered.connect(_on_body_entered)
 	EntityMarker.attach(self, placeholder_emoji, emoji_marker_offset, 18)
 	# Auto-destroy after lifetime
-	var timer = Timer.new()
+	var timer: Timer = Timer.new()
 	timer.wait_time = lifetime
 	timer.one_shot = true
-	timer.connect("timeout", queue_free)
+	timer.timeout.connect(queue_free)
 	add_child(timer)
 	timer.start()
 
-func _physics_process(delta: float):
+func _physics_process(delta: float) -> void:
 	position += direction * speed * delta
 
-func _on_body_entered(body: Node2D):
+func _on_body_entered(body: Node2D) -> void:
 	if body.is_in_group("player"):
 		if body.has_method("take_damage"):
 			body.take_damage(damage)

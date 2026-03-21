@@ -1,6 +1,5 @@
 extends Area2D
 class_name Merchant
-const EntityMarker = preload("res://Godot/Scripts/EntityMarker.gd")
 
 @export var cost: int = 5
 

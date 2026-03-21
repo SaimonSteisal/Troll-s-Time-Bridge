@@ -1,5 +1,4 @@
 extends CharacterBody2D
-const EntityMarker = preload("res://Godot/Scripts/EntityMarker.gd")
 
 signal health_changed(new_hp: int, max_hp: int)
 
@@ -32,17 +31,17 @@ func _ready() -> void:
 	# Настройка ввода для способностей
 	if not InputMap.has_action("grow"):
 		InputMap.add_action("grow")
-		var ev = InputEventKey.new()
+		var ev: InputEventKey = InputEventKey.new()
 		ev.keycode = KEY_E
 		InputMap.action_add_event("grow", ev)
 	if not InputMap.has_action("shrink"):
 		InputMap.add_action("shrink")
-		var ev = InputEventKey.new()
+		var ev: InputEventKey = InputEventKey.new()
 		ev.keycode = KEY_Q
 		InputMap.action_add_event("shrink", ev)
 	if not InputMap.has_action("interact"):
 		InputMap.add_action("interact")
-		var interact_event = InputEventKey.new()
+		var interact_event: InputEventKey = InputEventKey.new()
 		interact_event.keycode = KEY_F
 		InputMap.action_add_event("interact", interact_event)
 
@@ -61,12 +60,12 @@ func _physics_process(delta: float) -> void:
 func _handle_movement(_delta: float) -> void:
 	# Получаем вектор ввода (поддерживает и клавиатуру, и геймпад, и виртуальный джойстик)
 	# В Project Settings -> Input Map нужно настроить: move_left, move_right, move_up, move_down
-	var input_dir = Input.get_vector("move_left", "move_right", "move_up", "move_down")
-	var aim_input = Input.get_vector("aim_left", "aim_right", "aim_up", "aim_down")
+	var input_dir: Vector2 = Input.get_vector("move_left", "move_right", "move_up", "move_down")
+	var aim_input: Vector2 = Input.get_vector("aim_left", "aim_right", "aim_up", "aim_down")
 
 	# Скорость зависит от размера (чем больше, тем медленнее)
 	# scale.x - текущий масштаб
-	var current_speed = speed_base * (1.5 - (scale.x * 0.1))
+	var current_speed: float = speed_base * (1.5 - (scale.x * 0.1))
 
 	velocity = input_dir * current_speed
 	move_and_slide()
@@ -124,11 +123,11 @@ func perform_attack() -> void:
 	_screen_shake(5.0 * scale.x)
 
 	# Логика удара через Area2D
-	var bodies = attack_area.get_overlapping_bodies()
+	var bodies: Array[Node2D] = attack_area.get_overlapping_bodies()
 	for body in bodies:
 		if body.has_method("take_damage"):
 			# Урон зависит от размера и силы
-			var damage = 2 * scale.x * GameManager.player_stats.strength
+			var damage: int = int(round(2.0 * scale.x * GameManager.player_stats.strength))
 			body.take_damage(damage)
 
 		# Разрушение стен
@@ -137,8 +136,8 @@ func perform_attack() -> void:
 			_screen_shake(2.0)  # Доп тряска
 
 	# Анимация атаки (можно через AnimationPlayer, здесь упрощенно твином)
-	var tween = create_tween()
-	var original_pos = sprite.position
+	var tween: Tween = create_tween()
+	var original_pos: Vector2 = sprite.position
 	tween.tween_property(sprite, "position", original_pos + aim_dir * 20.0, 0.1)
 	tween.tween_property(sprite, "position", original_pos, 0.1)
 
@@ -170,12 +169,12 @@ func _handle_abilities(_delta: float) -> void:
 
 
 func _change_size(amount: float) -> void:
-	var target_scale = clamp(
+	var target_scale: float = clampf(
 		scale.x + amount, GameManager.player_stats.min_size, GameManager.player_stats.max_size
 	)
 
 	if scale.x != target_scale:
-		var tween = create_tween()
+		var tween: Tween = create_tween()
 		tween.set_trans(Tween.TRANS_ELASTIC)
 		tween.set_ease(Tween.EASE_OUT)
 		# Масштабирование самого узла (self.scale) автоматически и пропорционально
@@ -190,7 +189,7 @@ func _change_size(amount: float) -> void:
 
 func _play_shrink_effect() -> void:
 	# Визуальный эффект 1: Вспышка (Flash)
-	var flash_tween = create_tween()
+	var flash_tween: Tween = create_tween()
 	sprite.modulate = Color(0.5, 0.5, 1.5, 1.0)  # Делаем спрайт синеватым
 	flash_tween.tween_property(sprite, "modulate", Color.WHITE, 0.3)
 
@@ -200,12 +199,12 @@ func _play_shrink_effect() -> void:
 
 func _play_growth_effect() -> void:
 	# Визуальный эффект 1: Вспышка (Flash)
-	var flash_tween = create_tween()
+	var flash_tween: Tween = create_tween()
 	sprite.modulate = Color(1.5, 1.5, 1.5, 1.0)  # Делаем спрайт ярче
 	flash_tween.tween_property(sprite, "modulate", Color.WHITE, 0.3)
 
 	# Визуальный эффект 2: Расширяющееся кольцо (аура роста)
-	var aura := Sprite2D.new()
+	var aura: Sprite2D = Sprite2D.new()
 	aura.texture = sprite.texture
 	aura.hframes = sprite.hframes
 	aura.vframes = sprite.vframes
@@ -214,7 +213,7 @@ func _play_growth_effect() -> void:
 	aura.show_behind_parent = true
 	add_child(aura)
 
-	var aura_tween = create_tween()
+	var aura_tween: Tween = create_tween()
 	aura_tween.tween_property(aura, "scale", Vector2.ONE * 2.0, 0.4)
 	aura_tween.parallel().tween_property(aura, "modulate", Color(0.4, 1.0, 0.4, 0.0), 0.4)
 	aura_tween.tween_callback(aura.queue_free)
@@ -227,17 +226,19 @@ func _play_growth_effect() -> void:
 
 
 func _play_synth_tone(frequency: float, duration: float, volume: float) -> void:
-	var audio_stream := AudioStreamGenerator.new()
+	var audio_stream: AudioStreamGenerator = AudioStreamGenerator.new()
 	audio_stream.mix_rate = 22050.0
 	audio_stream.buffer_length = maxf(duration, 0.1)
 
-	var audio_player := AudioStreamPlayer2D.new()
+	var audio_player: AudioStreamPlayer2D = AudioStreamPlayer2D.new()
 	audio_player.stream = audio_stream
 	audio_player.volume_db = linear_to_db(clampf(volume, 0.01, 1.0))
 	add_child(audio_player)
 	audio_player.play()
 
-	var playback := audio_player.get_stream_playback() as AudioStreamGeneratorPlayback
+	var playback: AudioStreamGeneratorPlayback = (
+		audio_player.get_stream_playback() as AudioStreamGeneratorPlayback
+	)
 	if playback == null:
 		audio_player.queue_free()
 		return
@@ -257,7 +258,7 @@ func _play_synth_tone(frequency: float, duration: float, volume: float) -> void:
 
 func _screen_shake(intensity: float) -> void:
 	# Простая реализация тряски камеры
-	var tween = create_tween()
+	var tween: Tween = create_tween()
 	tween.tween_property(
 		camera,
 		"offset",
@@ -274,8 +275,8 @@ func take_damage(amount: int) -> void:
 
 	# Уменьшение размера при получении урона (как в оригинале)
 	if amount >= 2 and scale.x > GameManager.player_stats.min_size:
-		var target_scale = max(GameManager.player_stats.min_size, scale.x - 0.5)
-		var tween = create_tween()
+		var target_scale: float = maxf(GameManager.player_stats.min_size, scale.x - 0.5)
+		var tween: Tween = create_tween()
 		tween.tween_property(self, "scale", Vector2.ONE * target_scale, 0.2)
 
 	if GameManager.current_hp <= 0:

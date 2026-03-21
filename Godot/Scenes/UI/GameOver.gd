@@ -14,7 +14,7 @@ func _ready() -> void:
 
 func _on_player_died() -> void:
 	visible = true
-	var lost_goats: int = GameManager.goats / 2
+	var lost_goats: int = int(floor(float(GameManager.goats) / 2.0))
 	message_label.text = "YOU DIED\nLost %d Goats\nRevive in Hub" % [lost_goats]
 	GameManager.goats = lost_goats
 	GameManager.save_game()

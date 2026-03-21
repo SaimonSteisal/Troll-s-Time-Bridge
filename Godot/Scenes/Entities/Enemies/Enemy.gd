@@ -1,6 +1,5 @@
 extends CharacterBody2D
 class_name Enemy
-const EntityMarker = preload("res://Godot/Scripts/EntityMarker.gd")
 
 signal died
 
@@ -20,28 +19,28 @@ const ATTACK_COOLDOWN_TIME: float = 1.0
 @onready var sprite: Sprite2D = $Sprite2D
 @onready var nav_agent: NavigationAgent2D = $NavigationAgent2D # Optional: for smarter pathfinding
 
-func _ready():
+func _ready() -> void:
 	current_hp = max_hp
 	# Find player (assuming single player in group 'player')
-	target = get_tree().get_first_node_in_group("player")
+	target = get_tree().get_first_node_in_group("player") as CharacterBody2D
 	EntityMarker.attach(self, placeholder_emoji, emoji_marker_offset)
 
-func _physics_process(delta: float):
+func _physics_process(delta: float) -> void:
 	if attack_cooldown > 0:
 		attack_cooldown -= delta
 		
-	if not target:
+	if target == null:
 		return
 		
-	var dist = global_position.distance_to(target.global_position)
+	var dist: float = global_position.distance_to(target.global_position)
 	
 	if dist < aggro_range:
 		_behavior(delta, dist)
 
-func _behavior(delta: float, dist: float):
+func _behavior(delta: float, dist: float) -> void:
 	# Default behavior: Chase and Melee
 	if dist > attack_range:
-		var dir = (target.global_position - global_position).normalized()
+		var dir: Vector2 = (target.global_position - global_position).normalized()
 		velocity = dir * speed
 		move_and_slide()
 		
@@ -53,29 +52,29 @@ func _behavior(delta: float, dist: float):
 	else:
 		_attack(delta)
 
-func _attack(_delta: float):
+func _attack(_delta: float) -> void:
 	# Simple melee hit check
 	if attack_cooldown <= 0 and target.has_method("take_damage"):
 		target.take_damage(damage)
 		attack_cooldown = ATTACK_COOLDOWN_TIME
 
-func take_damage(amount: int):
+func take_damage(amount: int) -> void:
 	current_hp -= amount
 	_flash_effect()
 	
 	# Knockback
-	if target:
-		var dir = (global_position - target.global_position).normalized()
+	if target != null:
+		var dir: Vector2 = (global_position - target.global_position).normalized()
 		position += dir * 10.0
 	
 	if current_hp <= 0:
 		die()
 
-func _flash_effect():
-	var tween = create_tween()
+func _flash_effect() -> void:
+	var tween: Tween = create_tween()
 	tween.tween_property(sprite, "modulate", Color.RED, 0.1)
 	tween.tween_property(sprite, "modulate", Color.WHITE, 0.1)
 
-func die():
+func die() -> void:
 	died.emit()
 	queue_free()

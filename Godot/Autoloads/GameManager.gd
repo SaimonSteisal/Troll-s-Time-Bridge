@@ -53,6 +53,23 @@ func next_level() -> void:
 	level_completed.emit()
 
 
+func is_in_hub() -> bool:
+	return current_stage == HUB_STAGE
+
+
+func get_stage_title() -> String:
+	if is_in_hub():
+		return "HUB"
+	return "LVL %d" % current_stage
+
+
+func set_progression(new_bridge: int, new_stage: int) -> void:
+	current_bridge = maxi(new_bridge, 1)
+	current_stage = clampi(new_stage, HUB_STAGE, MAX_STAGES_PER_BRIDGE)
+	progression_changed.emit(current_bridge, current_stage, current_era_index)
+	save_game()
+
+
 func return_to_hub() -> void:
 	current_stage = HUB_STAGE
 	progression_changed.emit(current_bridge, current_stage, current_era_index)

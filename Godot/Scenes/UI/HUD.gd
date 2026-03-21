@@ -34,8 +34,6 @@ func _ready() -> void:
 	shrink_button.button_up.connect(func() -> void: Input.action_release("shrink"))
 
 	player_node = get_tree().get_first_node_in_group("player") as Node2D
-	if player_node != null and player_node.has_signal("health_changed"):
-		player_node.connect("health_changed", _on_health_changed)
 
 	health_bar.max_value = float(GameManager.player_stats.max_hp)
 	size_bar.max_value = float(GameManager.player_stats.max_size)
@@ -49,9 +47,17 @@ func _ready() -> void:
 
 
 func _process(_delta: float) -> void:
+	_refresh_player_reference()
 	if player_node != null and is_instance_valid(player_node):
 		size_bar.value = player_node.scale.x
 	_update_ability_buttons()
+
+
+func _refresh_player_reference() -> void:
+	if player_node != null and is_instance_valid(player_node):
+		return
+
+	player_node = get_tree().get_first_node_in_group("player") as Node2D
 
 
 func _update_ability_buttons() -> void:
@@ -85,7 +91,8 @@ func _on_health_changed(new_hp: int, max_hp: int) -> void:
 
 
 func _on_progression_changed(new_bridge: int, new_stage: int, new_era_index: int) -> void:
-	stage_label.text = "CH %d • LVL %d" % [new_bridge, new_stage]
+	var stage_title: String = "HUB" if GameManager.is_in_hub() else "LVL %d" % new_stage
+	stage_label.text = "CH %d • %s" % [new_bridge, stage_title]
 	era_label.text = (
 		ERAS[new_era_index] if new_era_index < ERAS.size() else "Era %d" % new_era_index
 	)
@@ -103,6 +110,6 @@ func show_message(text: String, duration: float = 2.0) -> void:
 
 
 func _on_pause_pressed() -> void:
-	var pause_menu: CanvasLayer = get_tree().root.get_node_or_null("Hub/PauseMenu") as CanvasLayer
+	var pause_menu: CanvasLayer = get_tree().current_scene.get_node_or_null("PauseMenu") as CanvasLayer
 	if pause_menu != null and pause_menu.has_method("toggle_pause"):
 		pause_menu.toggle_pause()

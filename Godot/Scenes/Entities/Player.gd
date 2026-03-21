@@ -8,6 +8,8 @@ signal health_changed(new_hp: int, max_hp: int)
 
 # Состояние
 var attack_cooldown: float = 0.0
+var size_change_cooldown: float = 0.0
+const SIZE_CHANGE_COOLDOWN_TIME: float = 1.0
 var facing_right: bool = true
 var aim_dir: Vector2 = Vector2.RIGHT
 
@@ -20,8 +22,18 @@ var aim_dir: Vector2 = Vector2.RIGHT
 func _ready():
 	# Инициализация из глобального состояния
 	scale = Vector2.ONE * GameManager.player_stats.min_size
-	# Подписка на изменение сыра для роста
-	GameManager.cheese_changed.connect(_on_cheese_collected)
+	
+	# Настройка ввода для способностей
+	if not InputMap.has_action("grow"):
+		InputMap.add_action("grow")
+		var ev = InputEventKey.new()
+		ev.keycode = KEY_E
+		InputMap.action_add_event("grow", ev)
+	if not InputMap.has_action("shrink"):
+		InputMap.add_action("shrink")
+		var ev = InputEventKey.new()
+		ev.keycode = KEY_Q
+		InputMap.action_add_event("shrink", ev)
 	
 	# Настройка камеры
 	camera.make_current()
@@ -29,6 +41,7 @@ func _ready():
 func _physics_process(delta: float):
 	_handle_movement(delta)
 	_handle_attack(delta)
+	_handle_abilities(delta)
 	_update_cooldowns(delta)
 
 func _handle_movement(_delta: float):
@@ -109,12 +122,25 @@ func perform_attack():
 func _update_cooldowns(delta: float):
 	if attack_cooldown > 0:
 		attack_cooldown -= delta
+	if size_change_cooldown > 0:
+		size_change_cooldown -= delta
+
+func _handle_abilities(_delta: float):
+	if size_change_cooldown <= 0:
+		if Input.is_action_just_pressed("grow"):
+			if GameManager.current_cheese >= 1 and scale.x < GameManager.player_stats.max_size - 0.01:
+				GameManager.current_cheese -= 1
+				_change_size(0.5)
+				size_change_cooldown = SIZE_CHANGE_COOLDOWN_TIME
+		elif Input.is_action_just_pressed("shrink"):
+			if scale.x > GameManager.player_stats.min_size + 0.01:
+				_change_size(-0.5)
+				size_change_cooldown = SIZE_CHANGE_COOLDOWN_TIME
 
 # --- Система Роста (Task 3) ---
 
-func _on_cheese_collected(_new_amount: int):
-	# Логика роста: каждые 5 сыров +0.1 к размеру
-	var target_scale = min(GameManager.player_stats.max_size, scale.x + 0.1)
+func _change_size(amount: float):
+	var target_scale = clamp(scale.x + amount, GameManager.player_stats.min_size, GameManager.player_stats.max_size)
 	
 	if scale.x != target_scale:
 		var tween = create_tween()
@@ -124,7 +150,24 @@ func _on_cheese_collected(_new_amount: int):
 		# увеличивает дочерние CollisionShape2D и AttackArea (Area2D).
 		tween.tween_property(self, "scale", Vector2.ONE * target_scale, 0.5)
 		
-		_play_growth_effect()
+		if amount > 0:
+			_play_growth_effect()
+		else:
+			_play_shrink_effect()
+
+func _play_shrink_effect():
+	# Визуальный эффект 1: Вспышка (Flash)
+	var flash_tween = create_tween()
+	sprite.modulate = Color(0.5, 0.5, 1.5, 1.0) # Делаем спрайт синеватым
+	flash_tween.tween_property(sprite, "modulate", Color.WHITE, 0.3)
+	
+	# Звуковой эффект
+	var audio = AudioStreamPlayer2D.new()
+	audio.pitch_scale = 2.0 
+	add_child(audio)
+	audio.play()
+	
+	get_tree().create_timer(1.0).timeout.connect(audio.queue_free)
 
 func _play_growth_effect():
 	# Визуальный эффект 1: Вспышка (Flash)

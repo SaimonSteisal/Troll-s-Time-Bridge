@@ -11,8 +11,6 @@ func _collect(player: Node2D):
 	# Heal
 	if GameManager.current_hp < GameManager.player_stats.max_hp:
 		GameManager.current_hp = min(GameManager.player_stats.max_hp, GameManager.current_hp + 5)
-		# Show heal effect
-	
-	# Grow (handled by Player listening to cheese_changed signal)
+		GameManager.health_changed.emit(GameManager.current_hp, GameManager.player_stats.max_hp)
 	
 	super._collect(player)

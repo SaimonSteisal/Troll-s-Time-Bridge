@@ -6,11 +6,14 @@ extends CanvasLayer
 @onready var icon_label: Label = $Control/TopLeft/HBoxContainer/IconBg/IconLabel
 
 @onready var goat_label: Label = $Control/TopRight/VBoxContainer/GoatsPanel/HBoxContainer/GoatLabel
+@onready var cheese_label: Label = $Control/TopRight/VBoxContainer/CheesePanel/HBoxContainer/CheeseLabel
 @onready var era_label: Label = $Control/TopRight/VBoxContainer/EraPanel/VBoxContainer/EraLabel
 @onready var stage_label: Label = $Control/TopRight/VBoxContainer/EraPanel/VBoxContainer/StageLabel
 
 @onready var message_label: Label = $Control/CenterContainer/MessageLabel
 @onready var pause_button: Button = $Control/PauseButton
+@onready var grow_button: Button = $Control/AbilitiesContainer/GrowButton
+@onready var shrink_button: Button = $Control/AbilitiesContainer/ShrinkButton
 
 var player_node: Node2D = null
 
@@ -21,6 +24,11 @@ func _ready():
 	GameManager.connect("health_changed", _on_health_changed)
 	
 	pause_button.pressed.connect(_on_pause_pressed)
+	
+	grow_button.button_down.connect(func(): Input.action_press("grow"))
+	grow_button.button_up.connect(func(): Input.action_release("grow"))
+	shrink_button.button_down.connect(func(): Input.action_press("shrink"))
+	shrink_button.button_up.connect(func(): Input.action_release("shrink"))
 	
 	# Find player to connect health signal
 	player_node = get_tree().get_first_node_in_group("player")
@@ -35,6 +43,7 @@ func _ready():
 		size_bar.value = player_node.scale.x
 	
 	_on_goats_changed(GameManager.goats)
+	_on_cheese_changed(GameManager.current_cheese)
 	_update_stage_label()
 	
 	# Update Era label
@@ -47,12 +56,18 @@ func _ready():
 func _process(_delta):
 	if player_node and is_instance_valid(player_node):
 		size_bar.value = player_node.scale.x
+		
+		# Update button states
+		if grow_button:
+			grow_button.disabled = GameManager.current_cheese < 1 or player_node.scale.x >= GameManager.player_stats.max_size - 0.01
+		if shrink_button:
+			shrink_button.disabled = player_node.scale.x <= GameManager.player_stats.min_size + 0.01
 
 func _on_goats_changed(amount: int):
 	goat_label.text = str(amount)
 
-func _on_cheese_changed(_amount: int):
-	pass
+func _on_cheese_changed(amount: int):
+	cheese_label.text = str(amount)
 
 func _on_health_changed(new_hp: int, max_hp: int):
 	health_bar.max_value = max_hp

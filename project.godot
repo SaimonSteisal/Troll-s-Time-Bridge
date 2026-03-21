@@ -13,7 +13,7 @@ config_version=5
 config/name="Troll's Time Bridge"
 config/description="A 2D roguelike game where a troll steals goats and travels through time."
 run/main_scene="res://Godot/Scenes/Levels/Hub.tscn"
-config/features=PackedStringArray("4.2", "Forward Plus")
+config/features=PackedStringArray("4.6", "Forward Plus")
 config/icon="res://icon.svg"
 
 [autoload]

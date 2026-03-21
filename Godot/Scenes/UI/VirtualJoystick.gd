@@ -9,8 +9,8 @@ extends Control
 var _touch_index: int = -1
 var _start_pos: Vector2
 var _current_pos: Vector2
-@onready var _base: TextureRect = $Base
-@onready var _tip: TextureRect = $Tip
+@onready var _base: Panel = $Base
+@onready var _tip: Panel = $Tip
 
 func _input(event):
 	if event is InputEventScreenTouch:

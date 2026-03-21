@@ -8,6 +8,7 @@ class_name Projectile
 var direction: Vector2 = Vector2.ZERO
 
 func _ready():
+	body_entered.connect(_on_body_entered)
 	# Auto-destroy after lifetime
 	var timer = Timer.new()
 	timer.wait_time = lifetime

@@ -11,6 +11,8 @@ signal died
 
 var current_hp: int
 var target: CharacterBody2D = null
+var attack_cooldown: float = 0.0
+const ATTACK_COOLDOWN_TIME: float = 1.0
 
 @onready var sprite: Sprite2D = $Sprite2D
 @onready var nav_agent: NavigationAgent2D = $NavigationAgent2D # Optional: for smarter pathfinding
@@ -21,6 +23,9 @@ func _ready():
 	target = get_tree().get_first_node_in_group("player")
 
 func _physics_process(delta: float):
+	if attack_cooldown > 0:
+		attack_cooldown -= delta
+		
 	if not target:
 		return
 		
@@ -46,9 +51,9 @@ func _behavior(delta: float, dist: float):
 
 func _attack(_delta: float):
 	# Simple melee hit check
-	if target.has_method("take_damage"):
+	if attack_cooldown <= 0 and target.has_method("take_damage"):
 		target.take_damage(damage)
-		# Add cooldown logic here if needed, currently continuous contact damage
+		attack_cooldown = ATTACK_COOLDOWN_TIME
 
 func take_damage(amount: int):
 	current_hp -= amount

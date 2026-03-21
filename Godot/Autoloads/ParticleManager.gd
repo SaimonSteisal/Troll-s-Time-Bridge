@@ -1,7 +1,7 @@
 extends Node
 
-const EXPLOSION_SCENE = preload("res://Scenes/Effects/Explosion.tscn")
-const BLOOD_SCENE = preload("res://Scenes/Effects/Blood.tscn")
+const EXPLOSION_SCENE = preload("res://Godot/Scenes/Effects/Explosion.tscn")
+const BLOOD_SCENE = preload("res://Godot/Scenes/Effects/Blood.tscn")
 
 func spawn_explosion(pos: Vector2, color: Color = Color.WHITE, scale: float = 1.0):
 	var explosion = EXPLOSION_SCENE.instantiate()

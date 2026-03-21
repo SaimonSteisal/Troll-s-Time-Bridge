@@ -19,6 +19,7 @@ config/icon="res://icon.svg"
 [autoload]
 
 GameManager="*res://Godot/Autoloads/GameManager.gd"
+ParticleManager="*res://Godot/Autoloads/ParticleManager.gd"
 
 [display]
 

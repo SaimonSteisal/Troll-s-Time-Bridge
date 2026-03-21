@@ -9,7 +9,7 @@ func _ready():
 func _collect(player: Node2D):
 	GameManager.goats += value
 	# Drop cheese
-	var cheese_scene = preload("res://Scenes/Entities/Items/Cheese.tscn")
+	var cheese_scene = preload("res://Godot/Scenes/Entities/Items/Cheese.tscn")
 	if cheese_scene:
 		var cheese = cheese_scene.instantiate()
 		cheese.global_position = global_position

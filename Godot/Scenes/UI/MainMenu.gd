@@ -11,7 +11,7 @@ func _ready():
 
 func _on_play_pressed():
 	# Load Hub Level
-	get_tree().change_scene_to_file("res://Scenes/Levels/Hub.tscn")
+	get_tree().change_scene_to_file("res://Godot/Scenes/Levels/Hub.tscn")
 
 func _on_settings_pressed():
 	print("Settings not implemented yet")

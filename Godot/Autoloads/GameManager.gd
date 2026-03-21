@@ -3,6 +3,7 @@ extends Node
 # Сигналы для обновления UI
 signal goats_changed(new_amount: int)
 signal cheese_changed(new_amount: int)
+signal health_changed(new_hp: int, max_hp: int)
 signal player_died
 signal level_completed
 

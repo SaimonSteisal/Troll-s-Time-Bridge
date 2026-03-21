@@ -17,7 +17,7 @@ shadow_color = Color(0, 0, 0, 0.5)
 shadow_size = 8
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn"]
-bg_color = Color(0.2, 0.2, 0.2, 0.8)
+bg_color = Color(0.15, 0.15, 0.15, 0.8)
 corner_radius_top_left = 20
 corner_radius_top_right = 20
 corner_radius_bottom_right = 20
@@ -26,10 +26,12 @@ border_width_left = 2
 border_width_top = 2
 border_width_right = 2
 border_width_bottom = 2
-border_color = Color(0.4, 0.4, 0.4, 0.5)
+border_color = Color(0.8, 0.8, 0.8, 0.5)
+shadow_color = Color(0, 0, 0, 0.4)
+shadow_size = 4
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_hover"]
-bg_color = Color(0.3, 0.3, 0.3, 0.9)
+bg_color = Color(0.25, 0.25, 0.25, 0.9)
 corner_radius_top_left = 20
 corner_radius_top_right = 20
 corner_radius_bottom_right = 20
@@ -38,10 +40,12 @@ border_width_left = 2
 border_width_top = 2
 border_width_right = 2
 border_width_bottom = 2
-border_color = Color(0.6, 0.6, 0.6, 0.8)
+border_color = Color(1, 1, 1, 0.8)
+shadow_color = Color(0, 0, 0, 0.5)
+shadow_size = 6
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_pressed"]
-bg_color = Color(0.1, 0.1, 0.1, 0.8)
+bg_color = Color(0.05, 0.05, 0.05, 0.8)
 corner_radius_top_left = 20
 corner_radius_top_right = 20
 corner_radius_bottom_right = 20
@@ -50,7 +54,9 @@ border_width_left = 2
 border_width_top = 2
 border_width_right = 2
 border_width_bottom = 2
-border_color = Color(0.2, 0.2, 0.2, 0.5)
+border_color = Color(0.5, 0.5, 0.5, 0.5)
+shadow_color = Color(0, 0, 0, 0.2)
+shadow_size = 2
 
 [node name="LevelSelect" type="CanvasLayer"]
 process_mode = 3

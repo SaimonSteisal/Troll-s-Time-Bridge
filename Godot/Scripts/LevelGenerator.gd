@@ -29,6 +29,17 @@ const LAYER_WALLS = 1
 const TILE_GROUND = Vector2i(0, 0)
 const TILE_WALL = Vector2i(1, 0)
 const TILE_OBSTACLE = Vector2i(2, 0)
+const DEFAULT_TILE_SIZE: float = 64.0
+
+func _get_tile_size() -> float:
+	if tile_map != null and tile_map.tile_set != null:
+		return float(tile_map.tile_set.tile_size.x)
+	return DEFAULT_TILE_SIZE
+
+func _paint_cell(layer: int, coords: Vector2i, atlas_coords: Vector2i) -> void:
+	if tile_map == null or tile_map.tile_set == null:
+		return
+	tile_map.set_cell(layer, coords, 0, atlas_coords)
 
 func generate_level(is_hub: bool) -> void:
 	_clear_level()
@@ -47,22 +58,23 @@ func _spawn_prop(pos: Vector2, emoji: String, is_solid: bool = true, is_destruct
 	entities_container.add_child(prop)
 
 func _clear_level() -> void:
-	tile_map.clear()
+	if tile_map:
+		tile_map.clear()
 	for child in entities_container.get_children():
 		child.queue_free()
 
 func _generate_hub() -> void:
 	print("Generating Hub...")
-	var tile_size: float = tile_map.tile_set.tile_size.x
+	var tile_size: float = _get_tile_size()
 	player.position = Vector2(10, 10) * tile_size
 	
 	# Генерация пола и стен
 	for x in range(24):
 		for y in range(20):
-			tile_map.set_cell(LAYER_GROUND, Vector2i(x, y), 0, TILE_GROUND)
+			_paint_cell(LAYER_GROUND, Vector2i(x, y), TILE_GROUND)
 			
 			if x == 0 or x == 23 or y == 0 or y == 19:
-				tile_map.set_cell(LAYER_WALLS, Vector2i(x, y), 0, TILE_WALL)
+				_paint_cell(LAYER_WALLS, Vector2i(x, y), TILE_WALL)
 	
 	# Река и мост (визуализация)
 	for x in range(1, 23):
@@ -137,22 +149,22 @@ func _generate_hub() -> void:
 func _generate_dungeon() -> void:
 	print("Generating Dungeon Level ", GameManager.current_stage)
 	var room_size: int = 40
-	var tile_size: float = tile_map.tile_set.tile_size.x
+	var tile_size: float = _get_tile_size()
 	
 	# Генерация стен и препятствий
 	for x in range(-1, room_size + 1):
 		for y in range(-1, room_size + 1):
-			tile_map.set_cell(LAYER_GROUND, Vector2i(x, y), 0, TILE_GROUND)
+			_paint_cell(LAYER_GROUND, Vector2i(x, y), TILE_GROUND)
 			
 			if x == -1 or x == room_size or y == -1 or y == room_size:
-				tile_map.set_cell(LAYER_WALLS, Vector2i(x, y), 0, TILE_WALL)
+				_paint_cell(LAYER_WALLS, Vector2i(x, y), TILE_WALL)
 			elif x % 5 == 0 and y % 5 == 0 and x > 0 and y > 0 and x < room_size and y < room_size:
 				# Колонны
-				tile_map.set_cell(LAYER_WALLS, Vector2i(x, y), 0, TILE_WALL)
+				_paint_cell(LAYER_WALLS, Vector2i(x, y), TILE_WALL)
 				_spawn_prop(Vector2(x, y) * tile_size, "🕯️", false, false) # Факел на колонне
 			elif randf() < 0.06:
 				if randf() < 0.4:
-					tile_map.set_cell(LAYER_WALLS, Vector2i(x, y), 0, TILE_OBSTACLE)
+					_paint_cell(LAYER_WALLS, Vector2i(x, y), TILE_OBSTACLE)
 				else:
 					var props = ["📦", "🛢️", "🏺", "🪵", "🗿", "🕸️", "🦴", "🍄"]
 					var prop_emoji = props[randi() % props.size()]
@@ -170,7 +182,7 @@ func _generate_dungeon() -> void:
 		for j in range(length):
 			var wx = start_x + (j if is_horizontal else 0)
 			var wy = start_y + (0 if is_horizontal else j)
-			tile_map.set_cell(LAYER_WALLS, Vector2i(wx, wy), 0, TILE_WALL)
+			_paint_cell(LAYER_WALLS, Vector2i(wx, wy), TILE_WALL)
 			
 			# Иногда ставим факел на стену
 			if randf() < 0.2:
@@ -190,9 +202,9 @@ func _generate_dungeon() -> void:
 				secret_wall.position = Vector2(x, y) * tile_size
 				entities_container.add_child(secret_wall)
 			elif x == room_size or x == room_size + 4 or y == 2 or y == 7:
-				tile_map.set_cell(LAYER_WALLS, Vector2i(x, y), 0, TILE_WALL)
+				_paint_cell(LAYER_WALLS, Vector2i(x, y), TILE_WALL)
 			else:
-				tile_map.set_cell(LAYER_GROUND, Vector2i(x, y), 0, TILE_GROUND)
+				_paint_cell(LAYER_GROUND, Vector2i(x, y), TILE_GROUND)
 				
 	# Сыр в секретной комнате
 	var cheese = ITEM_CHEESE_SCENE.instantiate()
@@ -254,8 +266,9 @@ func _ensure_path(start: Vector2i, end: Vector2i) -> void:
 		safety += 1
 		
 		# Убираем стену
-		tile_map.set_cell(LAYER_WALLS, current, -1) # -1 удаляет тайл
-		_clear_props_at(current * tile_map.tile_set.tile_size.x)
+		if tile_map != null:
+			tile_map.set_cell(LAYER_WALLS, current, -1) # -1 удаляет тайл
+		_clear_props_at(current * _get_tile_size())
 		
 		# Двигаемся к цели
 		if current.x < end.x: current.x += 1
@@ -264,8 +277,9 @@ func _ensure_path(start: Vector2i, end: Vector2i) -> void:
 		elif current.y > end.y: current.y -= 1
 		
 		# Расширяем путь (убираем соседа)
-		tile_map.set_cell(LAYER_WALLS, Vector2i(current.x + 1, current.y), -1)
-		_clear_props_at(Vector2(current.x + 1, current.y) * tile_map.tile_set.tile_size.x)
+		if tile_map != null:
+			tile_map.set_cell(LAYER_WALLS, Vector2i(current.x + 1, current.y), -1)
+		_clear_props_at(Vector2(current.x + 1, current.y) * _get_tile_size())
 
 func _clear_props_at(pos: Vector2) -> void:
 	for child in entities_container.get_children():

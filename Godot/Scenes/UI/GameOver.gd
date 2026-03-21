@@ -13,8 +13,9 @@ func _ready():
 
 func _on_player_died():
 	visible = true
-	message_label.text = "YOU DIED\nLost %d Goats" % [GameManager.goats / 2]
-	GameManager.goats /= 2 # Penalty
+	var lost_goats: int = GameManager.goats / 2
+	message_label.text = "YOU DIED\nLost %d Goats" % [lost_goats]
+	GameManager.goats = lost_goats # Penalty
 	GameManager.save_game()
 	
 	get_tree().paused = true

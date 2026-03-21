@@ -5,18 +5,18 @@ class_name Merchant
 
 @onready var label: Label = $Label
 
-func _ready():
+func _ready() -> void:
 	body_entered.connect(_on_body_entered)
 	_update_label()
 
-func _update_label():
+func _update_label() -> void:
 	label.text = "%d 🐐" % cost
 
-func _on_body_entered(body: Node2D):
+func _on_body_entered(body: Node2D) -> void:
 	if body.is_in_group("player"):
 		_interact(body)
 
-func _interact(player: Node2D):
+func _interact(player: Node2D) -> void:
 	if GameManager.goats >= cost:
 		GameManager.goats -= cost
 		

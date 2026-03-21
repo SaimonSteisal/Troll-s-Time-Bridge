@@ -6,6 +6,6 @@ class_name SecretWall
 func _ready():
 	add_to_group("walls")
 
-func take_damage(amount: int):
+func take_damage(_amount: int) -> void:
 	# Breakable secret wall
 	queue_free()

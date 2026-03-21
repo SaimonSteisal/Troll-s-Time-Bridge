@@ -23,11 +23,13 @@ func _on_player_died() -> void:
 
 
 func _on_restart_pressed() -> void:
+	visible = false
 	get_tree().paused = false
 	GameManager.revive_in_hub()
 	get_tree().change_scene_to_file("res://Godot/Scenes/Levels/Hub.tscn")
 
 
 func _on_quit_pressed() -> void:
+	visible = false
 	get_tree().paused = false
 	get_tree().change_scene_to_file("res://Godot/Scenes/UI/MainMenu.tscn")

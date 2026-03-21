@@ -59,6 +59,6 @@ func _interact(player: CharacterBody2D) -> void:
 
 
 func _show_hud_message(text: String) -> void:
-	var hud: CanvasLayer = get_tree().root.get_node_or_null("Hub/CanvasLayer/HUD") as CanvasLayer
+	var hud: CanvasLayer = get_tree().current_scene.get_node_or_null("CanvasLayer/HUD") as CanvasLayer
 	if hud != null and hud.has_method("show_message"):
 		hud.show_message(text)

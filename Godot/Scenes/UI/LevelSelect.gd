@@ -16,6 +16,11 @@ func _ready() -> void:
 	GameManager.progression_changed.connect(_on_progression_changed)
 
 
+func _input(event: InputEvent) -> void:
+	if visible and event.is_action_pressed("ui_cancel"):
+		hide_menu()
+
+
 func _build_stage_buttons() -> void:
 	chapter_columns.clear()
 	for chapter_index: int in range(TOTAL_CHAPTERS):
@@ -29,7 +34,7 @@ func _build_stage_buttons() -> void:
 		for stage: int in range(1, STAGES_PER_CHAPTER + 1):
 			var button: Button = Button.new()
 			button.custom_minimum_size = Vector2(0.0, 40.0)
-			button.text = "Stage %d" % stage
+			button.text = _get_stage_button_text(chapter_index + 1, stage)
 			button.set_meta("stage", stage)
 			button.pressed.connect(_on_stage_selected.bind(chapter_index + 1, stage))
 			chapter_node.add_child(button)
@@ -70,20 +75,9 @@ func _update_button_states() -> void:
 				or (chapter == GameManager.current_bridge and stage <= GameManager.current_stage)
 			)
 			button.disabled = not is_unlocked
-			button.text = (
-				"Stage %d%s"
-				% [
-					stage,
-					(
-						" • Current"
-						if (
-							chapter == GameManager.current_bridge
-							and stage == GameManager.current_stage
-						)
-						else ""
-					)
-				]
-			)
+			button.text = _get_stage_button_text(chapter, stage)
+			if chapter == GameManager.current_bridge and stage == GameManager.current_stage:
+				button.text += " • Current"
 
 
 func _on_cancel_pressed() -> void:
@@ -92,15 +86,16 @@ func _on_cancel_pressed() -> void:
 
 func _on_stage_selected(chapter: int, stage: int) -> void:
 	hide_menu()
-	GameManager.current_bridge = chapter
-	GameManager.current_stage = stage
-	GameManager.progression_changed.emit(
-		GameManager.current_bridge, GameManager.current_stage, GameManager.current_era_index
-	)
-	GameManager.save_game()
+	GameManager.set_progression(chapter, stage)
 	get_tree().reload_current_scene()
 
 
 func _on_progression_changed(_new_bridge: int, _new_stage: int, _new_era_index: int) -> void:
 	if visible:
 		_update_button_states()
+
+
+func _get_stage_button_text(chapter: int, stage: int) -> String:
+	if stage == GameManager.HUB_STAGE:
+		return "Hub %d" % chapter
+	return "Stage %d" % stage

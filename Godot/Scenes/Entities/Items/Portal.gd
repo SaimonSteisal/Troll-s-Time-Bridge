@@ -22,15 +22,11 @@ func _process(_delta: float) -> void:
 func _on_body_entered(body: Node2D) -> void:
 	if body.is_in_group("player"):
 		player_in_range = body as CharacterBody2D
-		var hud: CanvasLayer = (
-			get_tree().root.get_node_or_null("Hub/CanvasLayer/HUD") as CanvasLayer
-		)
+		var hud: CanvasLayer = get_tree().current_scene.get_node_or_null("CanvasLayer/HUD") as CanvasLayer
 		if hud != null and hud.has_method("show_message"):
-			var next_label: String = (
-				"hub"
-				if GameManager.current_stage >= GameManager.MAX_STAGES_PER_BRIDGE
-				else "next stage"
-			)
+			var next_label: String = "first stage" if GameManager.is_in_hub() else "next stage"
+			if GameManager.current_stage >= GameManager.MAX_STAGES_PER_BRIDGE:
+				next_label = "hub"
 			hud.show_message("Press F to enter the portal to the %s." % next_label)
 
 

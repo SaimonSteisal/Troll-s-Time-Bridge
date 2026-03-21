@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="192" height="96" viewBox="0 0 192 96">
+  <rect width="192" height="96" fill="#0f172a"/>
+  <g font-family="monospace" font-size="18" text-anchor="middle" dominant-baseline="middle">
+    <g>
+      <rect x="2" y="2" width="28" height="28" rx="6" fill="#10b981"/><text x="16" y="16">T</text>
+      <rect x="34" y="2" width="28" height="28" rx="6" fill="#34d399"/><text x="48" y="16">T</text>
+      <rect x="66" y="2" width="28" height="28" rx="6" fill="#6ee7b7"/><text x="80" y="16">T</text>
+      <rect x="98" y="2" width="28" height="28" rx="6" fill="#34d399"/><text x="112" y="16">T</text>
+      <rect x="130" y="2" width="28" height="28" rx="6" fill="#10b981"/><text x="144" y="16">T</text>
+      <rect x="162" y="2" width="28" height="28" rx="6" fill="#059669"/><text x="176" y="16">T</text>
+    </g>
+    <g>
+      <rect x="2" y="34" width="28" height="28" rx="6" fill="#f59e0b"/><text x="16" y="48">1</text>
+      <rect x="34" y="34" width="28" height="28" rx="6" fill="#fbbf24"/><text x="48" y="48">2</text>
+      <rect x="66" y="34" width="28" height="28" rx="6" fill="#fde68a"/><text x="80" y="48">3</text>
+      <rect x="98" y="34" width="28" height="28" rx="6" fill="#fbbf24"/><text x="112" y="48">4</text>
+      <rect x="130" y="34" width="28" height="28" rx="6" fill="#f59e0b"/><text x="144" y="48">5</text>
+      <rect x="162" y="34" width="28" height="28" rx="6" fill="#d97706"/><text x="176" y="48">6</text>
+    </g>
+    <g>
+      <rect x="2" y="66" width="28" height="28" rx="6" fill="#ef4444"/><text x="16" y="80">!</text>
+      <rect x="34" y="66" width="28" height="28" rx="6" fill="#f87171"/><text x="48" y="80">!</text>
+      <rect x="66" y="66" width="28" height="28" rx="6" fill="#fca5a5"/><text x="80" y="80">!</text>
+      <rect x="98" y="66" width="28" height="28" rx="6" fill="#f87171"/><text x="112" y="80">!</text>
+      <rect x="130" y="66" width="28" height="28" rx="6" fill="#ef4444"/><text x="144" y="80">!</text>
+      <rect x="162" y="66" width="28" height="28" rx="6" fill="#b91c1c"/><text x="176" y="80">!</text>
+    </g>
+  </g>
+</svg>

@@ -1,6 +1,17 @@
-import { Entity, GameState, Vector2, Particle, LevelTheme } from '../types';
+import { Entity, EntityType, GameState } from '../types';
 
 const TILE_SIZE = 48;
+const SPRITE_PATHS: Partial<Record<EntityType, string>> = {
+  player: '/assets/sprites/player-sheet.svg',
+  peasant: '/assets/sprites/enemy-sheet.svg',
+  metalist: '/assets/sprites/enemy-sheet.svg',
+  knight: '/assets/sprites/enemy-sheet.svg',
+  archer: '/assets/sprites/enemy-sheet.svg',
+  thief: '/assets/sprites/enemy-sheet.svg',
+  mage: '/assets/sprites/enemy-sheet.svg',
+  boss_head: '/assets/sprites/enemy-sheet.svg',
+};
+
 
 export class Renderer {
   private canvas: HTMLCanvasElement;
@@ -13,23 +24,19 @@ export class Renderer {
     this.canvas = canvas;
     this.ctx = canvas.getContext('2d')!;
     
-    // Load Sprites
-    // Using placeholder assets from OpenGameArt or similar free sources would be ideal.
-    // For now, we will use a generated placeholder data URI or a reliable external URL if available.
-    // Since I cannot browse the web for new assets, I will use a robust fallback system.
-    
-    // Player: A simple knight/troll sprite sheet (3 rows: Idle, Run, Attack)
-    this.loadSprite('player', 'https://img.itch.zone/aW1nLzEzNDY3MzMwLnBuZw==/original/C%2Bv%2F%2F3.png'); 
-    
-    // Enemies
-    this.loadSprite('peasant', 'https://img.itch.zone/aW1nLzEzNDY3MzMwLnBuZw==/original/C%2Bv%2F%2F3.png'); 
-    this.loadSprite('metalist', 'https://img.itch.zone/aW1nLzEzNDY3MzMwLnBuZw==/original/C%2Bv%2F%2F3.png'); 
-    
-    this.totalAssets = 3; // Player + 2 Enemies
+    const spriteEntries = Object.entries(SPRITE_PATHS);
+    this.totalAssets = spriteEntries.length;
+
+    spriteEntries.forEach(([name, src]) => {
+      if (src) {
+        this.loadSprite(name, src);
+      }
+    });
   }
 
   public loadSprite(name: string, src: string) {
       const img = new Image();
+      img.decoding = 'async';
       img.src = src;
       img.onload = () => {
           this.loadedAssets++;

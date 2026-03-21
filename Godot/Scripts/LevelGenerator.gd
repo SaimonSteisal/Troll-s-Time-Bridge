@@ -3,6 +3,8 @@ extends Node
 # Ссылки на сцены сущностей
 const ENEMY_PEASANT_SCENE = preload("res://Godot/Scenes/Entities/Enemies/Peasant.tscn")
 const ENEMY_METALIST_SCENE = preload("res://Godot/Scenes/Entities/Enemies/Metalist.tscn")
+const ENEMY_MAGE_SCENE = preload("res://Godot/Scenes/Entities/Enemies/Mage.tscn")
+const ENEMY_THIEF_SCENE = preload("res://Godot/Scenes/Entities/Enemies/Thief.tscn")
 const ENEMY_BOSS_SCENE = preload("res://Godot/Scenes/Entities/Enemies/BossHead.tscn")
 const ITEM_GOAT_SCENE = preload("res://Godot/Scenes/Entities/Items/Goat.tscn")
 const ITEM_CHEESE_SCENE = preload("res://Godot/Scenes/Entities/Items/Cheese.tscn")
@@ -28,7 +30,7 @@ const TILE_GROUND = Vector2i(0, 0)
 const TILE_WALL = Vector2i(1, 0)
 const TILE_OBSTACLE = Vector2i(2, 0)
 
-func generate_level(is_hub: bool):
+func generate_level(is_hub: bool) -> void:
 	_clear_level()
 	
 	if is_hub:
@@ -36,7 +38,7 @@ func generate_level(is_hub: bool):
 	else:
 		_generate_dungeon()
 
-func _spawn_prop(pos: Vector2, emoji: String, is_solid: bool = true, is_destructible: bool = true):
+func _spawn_prop(pos: Vector2, emoji: String, is_solid: bool = true, is_destructible: bool = true) -> void:
 	var prop = PROP_SCENE.instantiate()
 	prop.position = pos
 	prop.emoji = emoji
@@ -44,14 +46,14 @@ func _spawn_prop(pos: Vector2, emoji: String, is_solid: bool = true, is_destruct
 	prop.is_destructible = is_destructible
 	entities_container.add_child(prop)
 
-func _clear_level():
+func _clear_level() -> void:
 	tile_map.clear()
 	for child in entities_container.get_children():
 		child.queue_free()
 
-func _generate_hub():
+func _generate_hub() -> void:
 	print("Generating Hub...")
-	var tile_size = tile_map.tile_set.tile_size.x
+	var tile_size: float = tile_map.tile_set.tile_size.x
 	player.position = Vector2(10, 10) * tile_size
 	
 	# Генерация пола и стен
@@ -122,16 +124,20 @@ func _generate_hub():
 	var quest_board = QUEST_BOARD_SCENE.instantiate()
 	quest_board.position = Vector2(18, 8) * tile_size
 	entities_container.add_child(quest_board)
+
+	var level_select_shrine = LEVEL_SELECT_SHRINE_SCENE.instantiate()
+	level_select_shrine.position = Vector2(12, 8) * tile_size
+	entities_container.add_child(level_select_shrine)
 		
 	# Портал
 	var portal = PORTAL_SCENE.instantiate()
 	portal.position = Vector2(12, 16) * tile_size
 	entities_container.add_child(portal)
 
-func _generate_dungeon():
+func _generate_dungeon() -> void:
 	print("Generating Dungeon Level ", GameManager.current_stage)
-	var room_size = 40
-	var tile_size = tile_map.tile_set.tile_size.x
+	var room_size: int = 40
+	var tile_size: float = tile_map.tile_set.tile_size.x
 	
 	# Генерация стен и препятствий
 	for x in range(-1, room_size + 1):
@@ -199,16 +205,20 @@ func _generate_dungeon():
 	# Враги
 	var enemy_count = 5 + GameManager.current_stage * 2
 	for i in range(enemy_count):
-		var rand = randf()
-		var enemy_scene = ENEMY_PEASANT_SCENE
+		var enemy_roll: float = randf()
+		var enemy_scene: PackedScene = ENEMY_PEASANT_SCENE
 		
 		if GameManager.current_stage > 1:
-			if rand > 0.8:
+			if enemy_roll > 0.85:
 				enemy_scene = ENEMY_METALIST_SCENE
-			elif rand > 0.6:
+			elif enemy_roll > 0.7:
 				enemy_scene = ENEMY_KNIGHT_SCENE
-			elif rand > 0.4:
+			elif enemy_roll > 0.55:
 				enemy_scene = ENEMY_ARCHER_SCENE
+			elif enemy_roll > 0.4:
+				enemy_scene = ENEMY_MAGE_SCENE
+			elif enemy_roll > 0.25:
+				enemy_scene = ENEMY_THIEF_SCENE
 				
 		var enemy = enemy_scene.instantiate()
 		enemy.position = Vector2(randf_range(2, room_size - 2), randf_range(2, room_size - 2)) * tile_size
@@ -236,9 +246,9 @@ func _generate_dungeon():
 	portal.position = Vector2(room_size - 2, room_size - 2) * tile_size
 	entities_container.add_child(portal)
 
-func _ensure_path(start: Vector2i, end: Vector2i):
+func _ensure_path(start: Vector2i, end: Vector2i) -> void:
 	var current = start
-	var safety = 0
+	var safety: int = 0
 	
 	while current != end and safety < 1000:
 		safety += 1
@@ -257,7 +267,7 @@ func _ensure_path(start: Vector2i, end: Vector2i):
 		tile_map.set_cell(LAYER_WALLS, Vector2i(current.x + 1, current.y), -1)
 		_clear_props_at(Vector2(current.x + 1, current.y) * tile_map.tile_set.tile_size.x)
 
-func _clear_props_at(pos: Vector2):
+func _clear_props_at(pos: Vector2) -> void:
 	for child in entities_container.get_children():
 		if child.is_in_group("props") and child.position.distance_to(pos) < 10.0:
 			child.queue_free()

@@ -19,7 +19,7 @@ var aim_dir: Vector2 = Vector2.RIGHT
 @onready var attack_area: Area2D = $AttackArea
 @onready var camera: Camera2D = $Camera2D
 
-func _ready():
+func _ready() -> void:
 	# Инициализация из глобального состояния
 	scale = Vector2.ONE * GameManager.player_stats.min_size
 	
@@ -38,13 +38,13 @@ func _ready():
 	# Настройка камеры
 	camera.make_current()
 
-func _physics_process(delta: float):
+func _physics_process(delta: float) -> void:
 	_handle_movement(delta)
 	_handle_attack(delta)
 	_handle_abilities(delta)
 	_update_cooldowns(delta)
 
-func _handle_movement(_delta: float):
+func _handle_movement(_delta: float) -> void:
 	# Получаем вектор ввода (поддерживает и клавиатуру, и геймпад, и виртуальный джойстик)
 	# В Project Settings -> Input Map нужно настроить: move_left, move_right, move_up, move_down
 	var input_dir = Input.get_vector("move_left", "move_right", "move_up", "move_down")
@@ -80,7 +80,7 @@ func _handle_movement(_delta: float):
 			
 	# Mouse aiming
 	if Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
-		var mouse_pos = get_global_mouse_position()
+		var mouse_pos: Vector2 = get_global_mouse_position()
 		aim_dir = (mouse_pos - global_position).normalized()
 		attack_area.rotation = aim_dir.angle()
 		if aim_dir.x > 0:
@@ -90,11 +90,11 @@ func _handle_movement(_delta: float):
 			facing_right = false
 			sprite.flip_h = true
 
-func _handle_attack(_delta: float):
+func _handle_attack(_delta: float) -> void:
 	if (Input.is_action_just_pressed("attack") or Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) or Input.get_vector("aim_left", "aim_right", "aim_up", "aim_down") != Vector2.ZERO) and attack_cooldown <= 0:
 		perform_attack()
 
-func perform_attack():
+func perform_attack() -> void:
 	attack_cooldown = attack_cooldown_time
 	
 	# Визуальный эффект (Тряска экрана)
@@ -119,13 +119,13 @@ func perform_attack():
 	tween.tween_property(sprite, "position", original_pos + aim_dir * 20.0, 0.1)
 	tween.tween_property(sprite, "position", original_pos, 0.1)
 
-func _update_cooldowns(delta: float):
+func _update_cooldowns(delta: float) -> void:
 	if attack_cooldown > 0:
 		attack_cooldown -= delta
 	if size_change_cooldown > 0:
 		size_change_cooldown -= delta
 
-func _handle_abilities(_delta: float):
+func _handle_abilities(_delta: float) -> void:
 	if size_change_cooldown <= 0:
 		if Input.is_action_just_pressed("grow"):
 			if GameManager.current_cheese >= 1 and scale.x < GameManager.player_stats.max_size - 0.01:
@@ -139,7 +139,7 @@ func _handle_abilities(_delta: float):
 
 # --- Система Роста (Task 3) ---
 
-func _change_size(amount: float):
+func _change_size(amount: float) -> void:
 	var target_scale = clamp(scale.x + amount, GameManager.player_stats.min_size, GameManager.player_stats.max_size)
 	
 	if scale.x != target_scale:
@@ -155,28 +155,23 @@ func _change_size(amount: float):
 		else:
 			_play_shrink_effect()
 
-func _play_shrink_effect():
+func _play_shrink_effect() -> void:
 	# Визуальный эффект 1: Вспышка (Flash)
 	var flash_tween = create_tween()
 	sprite.modulate = Color(0.5, 0.5, 1.5, 1.0) # Делаем спрайт синеватым
 	flash_tween.tween_property(sprite, "modulate", Color.WHITE, 0.3)
 	
 	# Звуковой эффект
-	var audio = AudioStreamPlayer2D.new()
-	audio.pitch_scale = 2.0 
-	add_child(audio)
-	audio.play()
-	
-	get_tree().create_timer(1.0).timeout.connect(audio.queue_free)
+	_play_synth_tone(720.0, 0.12, 0.22)
 
-func _play_growth_effect():
+func _play_growth_effect() -> void:
 	# Визуальный эффект 1: Вспышка (Flash)
 	var flash_tween = create_tween()
 	sprite.modulate = Color(1.5, 1.5, 1.5, 1.0) # Делаем спрайт ярче
 	flash_tween.tween_property(sprite, "modulate", Color.WHITE, 0.3)
 	
 	# Визуальный эффект 2: Расширяющееся кольцо (аура роста)
-	var aura = Sprite2D.new()
+	var aura := Sprite2D.new()
 	aura.texture = sprite.texture
 	aura.hframes = sprite.hframes
 	aura.vframes = sprite.vframes
@@ -191,25 +186,43 @@ func _play_growth_effect():
 	aura_tween.tween_callback(aura.queue_free)
 	
 	# Звуковой эффект
-	var audio = AudioStreamPlayer2D.new()
-	# В полноценной игре здесь нужно назначить звук: audio.stream = preload("res://Assets/Sounds/grow.wav")
-	# Питч зависит от размера: чем больше тролль, тем ниже звук
-	audio.pitch_scale = max(0.5, 1.5 - (scale.x * 0.2)) 
-	add_child(audio)
-	audio.play()
-	
-	# Удаляем аудио-узел после завершения (с запасом в 1 секунду)
-	get_tree().create_timer(1.0).timeout.connect(audio.queue_free)
+	var growth_pitch: float = lerpf(660.0, 360.0, clampf(scale.x / max(1.0, GameManager.player_stats.max_size), 0.0, 1.0))
+	_play_synth_tone(growth_pitch, 0.18, 0.18)
+
+func _play_synth_tone(frequency: float, duration: float, volume: float) -> void:
+	var audio_stream := AudioStreamGenerator.new()
+	audio_stream.mix_rate = 22050.0
+	audio_stream.buffer_length = maxf(duration, 0.1)
+
+	var audio_player := AudioStreamPlayer2D.new()
+	audio_player.stream = audio_stream
+	audio_player.volume_db = linear_to_db(clampf(volume, 0.01, 1.0))
+	add_child(audio_player)
+	audio_player.play()
+
+	var playback := audio_player.get_stream_playback() as AudioStreamGeneratorPlayback
+	if playback == null:
+		audio_player.queue_free()
+		return
+
+	var total_frames: int = int(audio_stream.mix_rate * duration)
+	for frame in range(total_frames):
+		var progress: float = float(frame) / maxf(1.0, float(total_frames - 1))
+		var envelope: float = sin(progress * PI)
+		var sample_value: float = sin(TAU * frequency * progress * duration) * envelope
+		playback.push_frame(Vector2.ONE * sample_value)
+
+	get_tree().create_timer(duration + 0.1).timeout.connect(audio_player.queue_free)
 
 # --- Утилиты ---
 
-func _screen_shake(intensity: float):
+func _screen_shake(intensity: float) -> void:
 	# Простая реализация тряски камеры
 	var tween = create_tween()
 	tween.tween_property(camera, "offset", Vector2(randf_range(-intensity, intensity), randf_range(-intensity, intensity)), 0.05)
 	tween.tween_property(camera, "offset", Vector2.ZERO, 0.05)
 
-func take_damage(amount: int):
+func take_damage(amount: int) -> void:
 	GameManager.current_hp -= amount
 	GameManager.health_changed.emit(GameManager.current_hp, GameManager.player_stats.max_hp)
 	

@@ -14,6 +14,7 @@ func _ready() -> void:
 	body_entered.connect(_on_body_entered)
 	body_exited.connect(_on_body_exited)
 	_update_label()
+	_set_prompt_visible(false)
 	EntityMarker.attach(self, "⛩️", Vector2(-24.0, -74.0))
 
 
@@ -23,18 +24,25 @@ func _process(_delta: float) -> void:
 
 
 func _update_label() -> void:
-	label.text = "%s\n%d 🐐 • [F]" % [upgrade_type.to_upper(), cost]
+	var title: String = upgrade_type.replace("_", " ").capitalize()
+	label.text = "%s\n%d GOATS • [F]" % [title, cost]
+
+
+func _set_prompt_visible(is_visible: bool) -> void:
+	label.visible = is_visible
 
 
 func _on_body_entered(body: Node2D) -> void:
 	if body.is_in_group("player"):
 		player_in_range = body as CharacterBody2D
-		_show_hud_message("Press F to purchase an upgrade.")
+		_set_prompt_visible(true)
+		_show_hud_message("Press F to purchase %s." % upgrade_type.replace("_", " "))
 
 
 func _on_body_exited(body: Node2D) -> void:
 	if body == player_in_range:
 		player_in_range = null
+		_set_prompt_visible(false)
 
 
 func _interact(_player: CharacterBody2D) -> void:
@@ -58,7 +66,7 @@ func _interact(_player: CharacterBody2D) -> void:
 	_update_label()
 	GameManager.save_game()
 	ParticleManager.spawn_explosion(global_position, Color.GOLD, 2.0)
-	_show_hud_message("Upgrade purchased: %s." % upgrade_type.capitalize())
+	_show_hud_message("Upgrade purchased: %s." % upgrade_type.replace("_", " ").capitalize())
 
 
 func _show_hud_message(text: String) -> void:

@@ -41,7 +41,7 @@ func _behavior(delta: float, dist: float):
 	elif dir.x < 0:
 		sprite.flip_h = true
 
-func _attack(delta: float):
+func _attack(_delta: float) -> void:
 	if current_shoot_cooldown <= 0 and projectile_scene:
 		current_shoot_cooldown = shoot_cooldown
 		var proj = projectile_scene.instantiate() as Projectile

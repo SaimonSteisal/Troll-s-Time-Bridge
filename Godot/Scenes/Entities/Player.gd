@@ -22,6 +22,7 @@ var aim_dir: Vector2 = Vector2.RIGHT
 func _ready() -> void:
 	# Инициализация из глобального состояния
 	scale = Vector2.ONE * GameManager.player_stats.min_size
+	health_changed.emit(GameManager.current_hp, GameManager.player_stats.max_hp)
 	
 	# Настройка ввода для способностей
 	if not InputMap.has_action("grow"):
@@ -224,6 +225,7 @@ func _screen_shake(intensity: float) -> void:
 
 func take_damage(amount: int) -> void:
 	GameManager.current_hp -= amount
+	health_changed.emit(GameManager.current_hp, GameManager.player_stats.max_hp)
 	GameManager.health_changed.emit(GameManager.current_hp, GameManager.player_stats.max_hp)
 	
 	# Уменьшение размера при получении урона (как в оригинале)

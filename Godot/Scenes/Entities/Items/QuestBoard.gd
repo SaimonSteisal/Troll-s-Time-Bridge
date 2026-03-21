@@ -1,6 +1,5 @@
 extends Area2D
 class_name QuestBoard
-const EntityMarker = preload("res://Godot/Scripts/EntityMarker.gd")
 
 var player_in_range: CharacterBody2D = null
 

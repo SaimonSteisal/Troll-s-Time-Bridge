@@ -12,4 +12,4 @@ func setup(emoji: String, marker_offset: Vector2 = Vector2(0.0, DEFAULT_OFFSET_Y
 	z_index = 100
 	position = marker_offset
 	size = Vector2(48.0, 32.0)
-	theme_override_font_sizes["font_size"] = font_size
+	add_theme_font_size_override("font_size", font_size)

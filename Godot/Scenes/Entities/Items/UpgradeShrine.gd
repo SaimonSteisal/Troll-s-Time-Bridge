@@ -1,6 +1,5 @@
 extends Area2D
 class_name UpgradeShrine
-const EntityMarker = preload("res://Godot/Scripts/EntityMarker.gd")
 
 @export var cost: int = 5
 @export var upgrade_type: String = "max_hp"

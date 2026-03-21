@@ -1,6 +1,5 @@
 extends Area2D
 class_name Portal
-const EntityMarker = preload("res://Godot/Scripts/EntityMarker.gd")
 
 signal entered
 

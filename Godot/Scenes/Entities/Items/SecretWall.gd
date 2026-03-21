@@ -1,6 +1,5 @@
 extends StaticBody2D
 class_name SecretWall
-const EntityMarker = preload("res://Godot/Scripts/EntityMarker.gd")
 
 @onready var sprite: Sprite2D = $Sprite2D
 

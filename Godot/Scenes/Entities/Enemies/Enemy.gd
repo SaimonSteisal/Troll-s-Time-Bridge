@@ -1,5 +1,6 @@
 extends CharacterBody2D
 class_name Enemy
+const EntityMarker = preload("res://Godot/Scripts/EntityMarker.gd")
 
 signal died
 
@@ -8,6 +9,8 @@ signal died
 @export var damage: int = 1
 @export var aggro_range: float = 400.0 # ~8-10 tiles
 @export var attack_range: float = 40.0 # ~1 tile
+@export var placeholder_emoji: String = "👾"
+@export var emoji_marker_offset: Vector2 = Vector2(-20.0, -46.0)
 
 var current_hp: int
 var target: CharacterBody2D = null
@@ -21,6 +24,7 @@ func _ready():
 	current_hp = max_hp
 	# Find player (assuming single player in group 'player')
 	target = get_tree().get_first_node_in_group("player")
+	EntityMarker.attach(self, placeholder_emoji, emoji_marker_offset)
 
 func _physics_process(delta: float):
 	if attack_cooldown > 0:

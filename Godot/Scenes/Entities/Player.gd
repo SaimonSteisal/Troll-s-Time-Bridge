@@ -1,4 +1,5 @@
 extends CharacterBody2D
+const EntityMarker = preload("res://Godot/Scripts/EntityMarker.gd")
 
 signal health_changed(new_hp: int, max_hp: int)
 
@@ -19,6 +20,9 @@ var aim_dir: Vector2 = Vector2.RIGHT
 @onready var attack_area: Area2D = $AttackArea
 @onready var camera: Camera2D = $Camera2D
 
+@export var placeholder_emoji: String = "🐭"
+@export var emoji_marker_offset: Vector2 = Vector2(-24.0, -52.0)
+
 func _ready() -> void:
 	# Инициализация из глобального состояния
 	scale = Vector2.ONE * GameManager.player_stats.min_size
@@ -38,6 +42,7 @@ func _ready() -> void:
 	
 	# Настройка камеры
 	camera.make_current()
+	EntityMarker.attach(self, placeholder_emoji, emoji_marker_offset, 28)
 
 func _physics_process(delta: float) -> void:
 	_handle_movement(delta)

@@ -12,6 +12,7 @@ radius = 16.0
 collision_layer = 4
 collision_mask = 3
 script = ExtResource("1_peasant")
+placeholder_emoji = "🪓"
 
 [node name="Sprite2D" type="Sprite2D" parent="."]
 modulate = Color(0.85098, 0.466667, 0.0235294, 1)

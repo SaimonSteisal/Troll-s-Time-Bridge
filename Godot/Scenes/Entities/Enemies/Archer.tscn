@@ -13,7 +13,6 @@ radius = 16.0
 collision_layer = 4
 collision_mask = 3
 script = ExtResource("1_archer")
-placeholder_emoji = "🏹"
 projectile_scene = ExtResource("2_proj")
 
 [node name="Sprite2D" type="Sprite2D" parent="."]

@@ -3,10 +3,9 @@ class_name SecretWall
 
 @onready var sprite: Sprite2D = $Sprite2D
 
-func _ready() -> void:
+func _ready():
 	add_to_group("walls")
-	EntityMarker.attach(self, "🧱", Vector2(-24.0, -54.0))
 
-func take_damage(_amount: int) -> void:
+func take_damage(amount: int):
 	# Breakable secret wall
 	queue_free()

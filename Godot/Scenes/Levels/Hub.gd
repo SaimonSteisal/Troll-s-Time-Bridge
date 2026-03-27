@@ -4,10 +4,10 @@ extends Node2D
 @onready var entities_container: Node2D = $Entities
 @onready var player: CharacterBody2D = $Player
 
-var level_generator: Node = null
+var level_generator
 
-func _ready() -> void:
-	GameManager.progression_changed.connect(_on_progression_changed)
+func _ready():
+	GameManager.level_completed.connect(_on_level_completed)
 	
 	level_generator = preload("res://Godot/Scripts/LevelGenerator.gd").new()
 	add_child(level_generator)
@@ -15,13 +15,11 @@ func _ready() -> void:
 	level_generator.entities_container = entities_container
 	level_generator.player = player
 	
-	_regenerate_current_space()
+	# Generate Hub initially
+	if GameManager.current_stage == 1:
+		level_generator.generate_level(true)
+	else:
+		level_generator.generate_level(false)
 
-func _on_progression_changed(_new_bridge: int, _new_stage: int, _new_era_index: int) -> void:
-	_regenerate_current_space()
-
-
-func _regenerate_current_space() -> void:
-	if level_generator == null:
-		return
-	level_generator.generate_level(GameManager.is_in_hub())
+func _on_level_completed():
+	level_generator.generate_level(false)

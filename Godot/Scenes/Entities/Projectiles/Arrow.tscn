@@ -12,7 +12,6 @@ size = Vector2(16, 4)
 collision_layer = 16
 collision_mask = 3
 script = ExtResource("1_arrow")
-placeholder_emoji = "🏹"
 speed = 400.0
 damage = 1
 

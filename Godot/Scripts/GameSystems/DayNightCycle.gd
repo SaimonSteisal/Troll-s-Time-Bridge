@@ -142,9 +142,9 @@ func _rect_expanded_contains(rect: Rect2, pos: Vector2, expansion: float) -> boo
 	return expanded.has_point(pos)
 
 func _check_environment_shadow(pos: Vector2) -> bool:
-	var query = PhysicsPointQueryParameters2D.create(pos, 1)
-	query.collide_with_bodies = true
-	query.collide_with_areas = false
+	var query = PhysicsPointQueryParameters2D.new()
+	query.position = pos
+	query.collision_mask = 1
 	
 	var space_state = get_world_2d().direct_space_state
 	var result = space_state.intersect_point(query, 1)

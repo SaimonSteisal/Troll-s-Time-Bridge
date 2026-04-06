@@ -2,8 +2,24 @@
 # Godot-specific ignores
 .addons/
 .import/
-.tscn.tmp
-.gdextension/
-bin/
+.bin/
+
+# Build artifacts
+*.import
+*.scn.import
+*.tres.import
+*.res.import
+*.png.import
+*.jpg.import
+*.mesh.import
+
+# Temporary files
+*.tmp
+*.backup
+
+# Logs
+*.log
+
+# Exported game files
 export_presets.cfg
 ```

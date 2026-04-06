@@ -71,7 +71,7 @@ func _on_cheese_changed(amount: int) -> void:
     _animate_icon(cheese_icon)
 
 func _on_health_changed(current_hp: int, max_hp: int) -> void:
-    var health_percent = float(current_hp) lign float(max_hp)
+    var health_percent = float(current_hp) / float(max_hp)
     health_bar.value = health_percent * 100.0
     health_label.text = "%d/%d" % [current_hp, max_hp]
     
@@ -167,9 +167,11 @@ func _remove_buff_ui(buff_type: String) -> void:
     if buff_ui:
         # Add exit animation
         var tween = create_tween()
-        tween.tween_property(buff_hud, "modulate:a", 1.0, 0.0)
-        tween.tween_property(buff_hud, "scale", Vector2(0.5, 0.5), 0.2)
+        tween.tween_property(buff_ui, "modulate:a", 0.0, 0.2)
+        tween.tween_property(buff_ui, "scale", Vector2(0.5, 0.5), 0.2)
         tween.tween_callback(buff_ui.queue_free)
+    else:
+        pass
 
 func _update_buff_timers(delta: float) -> void:
     if not buff_manager:

@@ -17,7 +17,7 @@ var flee_direction: Vector2 = Vector2.ZERO
 # References
 @onready var sprite: Sprite2D = $Sprite2D
 @onready var collision_shape: CollisionShape2D = $CollisionShape2D
-@onready var visibility_notifier: VisibilityNotifier2D = $VisibilityNotifier2D
+@onready var visibility_notifier: VisibleOnScreenNotifier2D = $VisibleOnScreenNotifier2D
 
 func _ready() -> void:
     randomize()

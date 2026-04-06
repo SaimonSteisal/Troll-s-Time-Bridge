@@ -70,9 +70,9 @@ func _state_chase(delta: float) -> void:
 
 func _get_distance_to_patrol_edge(direction: Vector2) -> float:
 	var check_pos = global_position + direction * 50
-	var query = PhysicsPointQueryParameters2D.create(check_pos, 1)
-	query.collide_with_bodies = true
-	query.collide_with_areas = false
+	var query = PhysicsPointQueryParameters2D.new()
+	query.position = check_pos
+	query.collision_mask = 1
 	
 	var result = get_world_2d().direct_space_state.intersect_point(query, 1)
 	return result.size()

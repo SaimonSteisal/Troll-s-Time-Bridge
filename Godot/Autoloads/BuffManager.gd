@@ -40,20 +40,30 @@ func _ready() -> void:
 	_reset_modifiers()
 
 func _load_buff_resources() -> void:
-	# Load predefined buff resources
-	var speed_buff = preload("res://Godot/Resources/goat_cheese.gd").new()
+	# Load predefined buff resources with safe loading
+	var resource_path: String = "res://Godot/Resources/goat_cheese.gd"
+	var GoatCheeseScript: GDScript = null
+	
+	if ResourceLoader.exists(resource_path):
+		GoatCheeseScript = load(resource_path)
+	
+	if GoatCheeseScript == null:
+		push_error("BuffManager: Failed to load goat_cheese.gd resource!")
+		return
+	
+	var speed_buff = GoatCheeseScript.new()
 	speed_buff.buff_type = 0  # SPEED
 	speed_buff.duration = 8.0
 	speed_buff.potency = 1.5
 	buff_resources[BuffType.SPEED] = speed_buff
 	
-	var time_slow_buff = preload("res://Godot/Resources/goat_cheese.gd").new()
+	var time_slow_buff = GoatCheeseScript.new()
 	time_slow_buff.buff_type = 1  # TIME_SLOW
 	time_slow_buff.duration = 6.0
 	time_slow_buff.potency = 1.8  # Higher potency for stronger time effect
 	buff_resources[BuffType.TIME_SLOW] = time_slow_buff
 	
-	var strength_buff = preload("res://Godot/Resources/goat_cheese.gd").new()
+	var strength_buff = GoatCheeseScript.new()
 	strength_buff.buff_type = 2  # STRENGTH
 	strength_buff.duration = 10.0
 	strength_buff.potency = 2.0
@@ -109,8 +119,10 @@ func remove_buff(buff_type: BuffType) -> void:
 		buff_removed.emit(_buff_type_to_string(removed_buff.buff_type))
 		if removed_buff.timer < removed_buff.duration:
 			buff_expired.emit(_buff_type_to_string(removed_buff.buff_type))
+	else:
+		pass
 
-func update_buffs(delta: float) -> void {
+func update_buffs(delta: float) -> void:
 	var expired_buffs: Array[BuffType] = []
 	
 	for buff in active_buffs:
@@ -120,7 +132,6 @@ func update_buffs(delta: float) -> void {
 	
 	for buff_type in expired_buffs:
 		remove_buff(buff_type)
-}
 
 func get_active_buff_count() -> int:
 	return active_buffs.size()

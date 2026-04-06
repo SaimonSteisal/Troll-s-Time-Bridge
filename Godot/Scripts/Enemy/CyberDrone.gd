@@ -35,7 +35,8 @@ func _ready() -> void:
 	original_y = global_position.y
 	
 	if not projectile_scene:
-		projectile_scene = preload("res://Godot/Scenes/Entities/Projectiles/DronePlasma.tscn")
+		if ResourceLoader.exists("res://Godot/Scenes/Entities/Projectiles/DronePlasma.tscn"):
+			projectile_scene = load("res://Godot/Scenes/Entities/Projectiles/DronePlasma.tscn")
 	
 	fire_cooldown = fire_rate
 
@@ -236,7 +237,8 @@ func take_damage(amount: int) -> void:
 func _show_shield_effect() -> void:
 	var shield = Sprite2D.new()
 	shield.modulate = Color(0.0, 0.5, 1.0, 0.3)
-	shield.texture = preload("res://Godot/Resources/Shields/DroneShield.png") if ResourceLoader.exists("res://Godot/Resources/Shields/DroneShield.png") else null
+	if ResourceLoader.exists("res://Godot/Resources/Shields/DroneShield.png"):
+		shield.texture = load("res://Godot/Resources/Shields/DroneShield.png")
 	shield.scale = Vector2(2, 2)
 	add_child(shield)
 	
@@ -276,8 +278,9 @@ func _create_explosion_effect() -> void:
 	if thruster_right:
 		thruster_right.emitting = true
 	
-	var explosion = preload("res://Godot/Scenes/Effects/Explosion.tscn")
-	if explosion:
-		var explosion_instance = explosion.instantiate()
-		explosion_instance.global_position = global_position
-		get_parent().add_child(explosion_instance)
+	if ResourceLoader.exists("res://Godot/Scenes/Effects/Explosion.tscn"):
+		var explosion = load("res://Godot/Scenes/Effects/Explosion.tscn")
+		if explosion:
+			var explosion_instance = explosion.instantiate()
+			explosion_instance.global_position = global_position
+			get_parent().add_child(explosion_instance)

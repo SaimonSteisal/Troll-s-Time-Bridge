@@ -24,33 +24,33 @@ func _ready() -> void:
     generate_bridge()
 
 func generate_bridge() -> void:
-    # Clear existing bridge segments
-    for child in get_children():
-        if child.name.startswith("BridgeSegment_"):
-            child.queue_free()
-    
-    # Generate new bridge segments
-    var current_position = Vector2.ZERO
-    var last_height_offset = 0.0
-    
-    for i in segment_count:
-        var segment_instance = bridge_segment_scene.instantiate()
-        segment_instance.name = "BridgeSegment_%d" % i
-        
-        # Calculate position with some variance for organic feel
-        current_position.x += segment_length
-        var height_offset = randf() * max_height_variance * 2 - max_height_variance
-        # Smooth the height changes
-        height_offset = lerp(last_height_offset, height_offset, 0.3)
-        current_position.y = height_offset
-        
-        segment_instance.position = current_position
-        add_child(segment_instance)
-        
-        last_height_offset = height_offset
-        
-        # Apply time dilation effect to this segment via buff system
-        _apply_time_effect_to_segment(segment_instance, i)
+	# Clear existing bridge segments
+	for child in get_children():
+		if str(child.name).begins_with("BridgeSegment_"):
+			child.queue_free()
+	
+	# Generate new bridge segments
+	var current_position = Vector2.ZERO
+	var last_height_offset = 0.0
+	
+	for i in segment_count:
+		var segment_instance = bridge_segment_scene.instantiate()
+		segment_instance.name = "BridgeSegment_%d" % i
+		
+		# Calculate position with some variance for organic feel
+		current_position.x += segment_length
+		var height_offset = randf() * max_height_variance * 2 - max_height_variance
+		# Smooth the height changes
+		height_offset = lerp(last_height_offset, height_offset, 0.3)
+		current_position.y = height_offset
+		
+		segment_instance.position = current_position
+		add_child(segment_instance)
+		
+		last_height_offset = height_offset
+		
+		# Apply time dilation effect to this segment via buff system
+		_apply_time_effect_to_segment(segment_instance, i)
 
 func _apply_time_effect_to_segment(segment: Node, segment_index: int) -> void:
     # Apply time dilation effect through the buff system

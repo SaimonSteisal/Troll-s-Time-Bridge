@@ -1,263 +1,275 @@
-extends Node
+# Godot/Scripts/LevelGenerator.gd
+# Side-Scrolling 2D Platformer Level Generator for Godot 4.6
+# Implements: Procedural platform generation along X-axis, bridges, varying heights
 
-# Ссылки на сцены сущностей
+extends Node2D
+class_name LevelGenerator
+
+signal level_generated()
+signal platform_spawned(platform_id: int, height: float)
+signal bridge_connected(start_x: float, end_x: float)
+
+# ==================== SCENE REFERENCES ====================
 const ENEMY_PEASANT_SCENE = preload("res://Godot/Scenes/Entities/Enemies/Peasant.tscn")
+const ENEMY_KNIGHT_SCENE = preload("res://Godot/Scenes/Entities/Enemies/Knight.tscn")
+const ENEMY_ARCHER_SCENE = preload("res://Godot/Scenes/Entities/Enemies/Archer.tscn")
+const ENEMY_MAGE_SCENE = preload("res://Godot/Scenes/Entities/Enemies/Mage.tscn")
 const ENEMY_METALIST_SCENE = preload("res://Godot/Scenes/Entities/Enemies/Metalist.tscn")
 const ENEMY_BOSS_SCENE = preload("res://Godot/Scenes/Entities/Enemies/BossHead.tscn")
 const ITEM_GOAT_SCENE = preload("res://Godot/Scenes/Entities/Items/Goat.tscn")
 const ITEM_CHEESE_SCENE = preload("res://Godot/Scenes/Entities/Items/Cheese.tscn")
 const PORTAL_SCENE = preload("res://Godot/Scenes/Entities/Items/Portal.tscn")
 const SHRINE_SCENE = preload("res://Godot/Scenes/Entities/Items/UpgradeShrine.tscn")
-const LEVEL_SELECT_SHRINE_SCENE = preload("res://Godot/Scenes/Entities/Items/LevelSelectShrine.tscn")
 const MERCHANT_SCENE = preload("res://Godot/Scenes/Entities/Items/Merchant.tscn")
-const QUEST_BOARD_SCENE = preload("res://Godot/Scenes/Entities/Items/QuestBoard.tscn")
-const ENEMY_KNIGHT_SCENE = preload("res://Godot/Scenes/Entities/Enemies/Knight.tscn")
-const ENEMY_ARCHER_SCENE = preload("res://Godot/Scenes/Entities/Enemies/Archer.tscn")
-const SECRET_WALL_SCENE = preload("res://Godot/Scenes/Entities/Items/SecretWall.tscn")
 const PROP_SCENE = preload("res://Godot/Scenes/Entities/Items/Prop.tscn")
+const BRIDGE_SEGMENT_SCENE = preload("res://Godot/Scenes/LevelGenerator/BridgeSegment.tscn")
 
-# Ссылки на узлы уровня
-@export var tile_map: TileMap
+# ==================== PLATFORM CONSTANTS ====================
+@export var tile_map: TileMapLayer
 @export var entities_container: Node2D
 @export var player: CharacterBody2D
+@export var collision_layer_platforms: int = 2
+@export var collision_layer_player: int = 1
 
-# Константы тайлов (ID в TileSet)
+# Platform generation settings (side-scroller: X-axis progression)
+@export_group("Platform Settings")
+@export var platform_min_width: float = 200.0
+@export var platform_max_width: float = 400.0
+@export var platform_min_height: float = -300.0
+@export var platform_max_height: float = 100.0
+@export var platform_gap_min: float = 100.0
+@export var platform_gap_max: float = 250.0
+@export var height_variation: float = 150.0
+
+# Bridge settings
+@export_group("Bridge Settings")
+@export var bridge_spawn_chance: float = 0.3
+@export var bridge_min_gap_for_bridge: float = 180.0
+
+# Level settings
+@export_group("Level Settings")
+@export var initial_platforms: int = 5
+@export var portal_spawn_distance: int = 10
+@export var difficulty_curve: float = 1.0
+
+# State variables
+var current_platform_count: int = 0
+var last_platform_end_x: float = 0.0
+var last_platform_y: float = 0.0
+var generated_platforms: Array[Dictionary] = []
+var level_length: float = 0.0
+
+# Tile constants
 const LAYER_GROUND = 0
 const LAYER_WALLS = 1
-const TILE_GROUND = Vector2i(0, 0)
-const TILE_WALL = Vector2i(1, 0)
-const TILE_OBSTACLE = Vector2i(2, 0)
+const TILE_SIZE = 32
 
-func generate_level(is_hub: bool):
-	_clear_level()
-	
-	if is_hub:
-		_generate_hub()
-	else:
-		_generate_dungeon()
+func _ready() -> void:
+_initialize_level()
 
-func _spawn_prop(pos: Vector2, emoji: String, is_solid: bool = true, is_destructible: bool = true):
-	var prop = PROP_SCENE.instantiate()
-	prop.position = pos
-	prop.emoji = emoji
-	prop.is_solid = is_solid
-	prop.is_destructible = is_destructible
-	entities_container.add_child(prop)
+func _initialize_level() -> void:
+current_platform_count = 0
+last_platform_end_x = 0.0
+last_platform_y = 0.0
+generated_platforms.clear()
 
-func _clear_level():
-	tile_map.clear()
-	for child in entities_container.get_children():
-		child.queue_free()
+func generate_level(is_hub: bool) -> void:
+clear_level()
+if is_hub:
+_generate_hub()
+else:
+_generate_procedural_level()
+level_generated.emit()
 
-func _generate_hub():
-	print("Generating Hub...")
-	var tile_size = tile_map.tile_set.tile_size.x
-	player.position = Vector2(10, 10) * tile_size
-	
-	# Генерация пола и стен
-	for x in range(24):
-		for y in range(20):
-			tile_map.set_cell(LAYER_GROUND, Vector2i(x, y), 0, TILE_GROUND)
-			
-			if x == 0 or x == 23 or y == 0 or y == 19:
-				tile_map.set_cell(LAYER_WALLS, Vector2i(x, y), 0, TILE_WALL)
-	
-	# Река и мост (визуализация)
-	for x in range(1, 23):
-		for y in range(1, 4):
-			if y == 2 and x >= 8 and x <= 14:
-				# Мост над рекой (проходимый)
-				_spawn_prop(Vector2(x, y) * tile_size, "🌉", false, false)
-			else:
-				# Река непроходима
-				_spawn_prop(Vector2(x, y) * tile_size, "🌊", true, false)
-		
-	# Опоры моста
-	_spawn_prop(Vector2(8, 1) * tile_size, "🗿", true, false)
-	_spawn_prop(Vector2(14, 1) * tile_size, "🗿", true, false)
-	_spawn_prop(Vector2(8, 3) * tile_size, "🗿", true, false)
-	_spawn_prop(Vector2(14, 3) * tile_size, "🗿", true, false)
-	
-	# Троллье логово (кровать, костер, сундук)
-	_spawn_prop(Vector2(3, 16) * tile_size, "🛏️", false, false)
-	_spawn_prop(Vector2(4, 15) * tile_size, "🔥", true, false)
-	_spawn_prop(Vector2(2, 15) * tile_size, "📦", true, true)
-	_spawn_prop(Vector2(2, 17) * tile_size, "🪵", true, true)
-	
-	# Загон для коз
-	for x in range(16, 22):
-		for y in range(12, 18):
-			if x == 16 or x == 21 or y == 12 or y == 17:
-				if x != 16 or y != 15: # Ворота
-					_spawn_prop(Vector2(x, y) * tile_size, "🪵", true, false)
-	
-	# Визуализация коз
-	var display_goats = min(GameManager.goats, 10)
-	for i in range(display_goats):
-		var goat = ITEM_GOAT_SCENE.instantiate()
-		goat.position = Vector2(17 + randf() * 3.0, 13 + randf() * 3.0) * tile_size
-		entities_container.add_child(goat)
-		
-	# Upgrade Shrines
-	var shrine_hp = SHRINE_SCENE.instantiate()
-	shrine_hp.position = Vector2(5, 8) * tile_size
-	shrine_hp.cost = 5
-	shrine_hp.upgrade_type = "max_hp"
-	shrine_hp.value = 5.0
-	entities_container.add_child(shrine_hp)
+func clear_level() -> void:
+if tile_map:
+tile_map.clear()
+if entities_container:
+for child in entities_container.get_children():
+child.queue_free()
+generated_platforms.clear()
+current_platform_count = 0
+last_platform_end_x = 0.0
+last_platform_y = 0.0
 
-	var shrine_str = SHRINE_SCENE.instantiate()
-	shrine_str.position = Vector2(9, 8) * tile_size
-	shrine_str.cost = 10
-	shrine_str.upgrade_type = "strength"
-	shrine_str.value = 0.2
-	entities_container.add_child(shrine_str)
+func _generate_hub() -> void:
+print("Generating Hub (Side-Scroller)...")
+player.position = Vector2(100, 0)
+var hub_width = 600.0
+var hub_y = 0.0
+_create_platform(0, hub_width, hub_y, true)
+_spawn_hub_entities(hub_width)
+generated_platforms.append({"start_x": 0.0, "end_x": hub_width, "y": hub_y, "width": hub_width, "is_hub": true})
+last_platform_end_x = hub_width
+last_platform_y = hub_y
+current_platform_count = 1
 
-	# Merchant
-	var merchant = MERCHANT_SCENE.instantiate()
-	merchant.position = Vector2(14, 7) * tile_size
-	entities_container.add_child(merchant)
+func _spawn_hub_entities(hub_end_x: float) -> void:
+var shrine_hp = SHRINE_SCENE.instantiate()
+shrine_hp.position = Vector2(hub_end_x * 0.3, -50)
+shrine_hp.cost = 5
+shrine_hp.upgrade_type = "max_hp"
+shrine_hp.value = 5.0
+entities_container.add_child(shrine_hp)
 
-	# Quest Board
-	var quest_board = QUEST_BOARD_SCENE.instantiate()
-	quest_board.position = Vector2(18, 8) * tile_size
-	entities_container.add_child(quest_board)
-		
-	# Портал
-	var portal = PORTAL_SCENE.instantiate()
-	portal.position = Vector2(12, 16) * tile_size
-	entities_container.add_child(portal)
+var shrine_str = SHRINE_SCENE.instantiate()
+shrine_str.position = Vector2(hub_end_x * 0.5, -50)
+shrine_str.cost = 10
+shrine_str.upgrade_type = "strength"
+shrine_str.value = 0.2
+entities_container.add_child(shrine_str)
 
-func _generate_dungeon():
-	print("Generating Dungeon Level ", GameManager.current_stage)
-	var room_size = 40
-	var tile_size = tile_map.tile_set.tile_size.x
-	
-	# Генерация стен и препятствий
-	for x in range(-1, room_size + 1):
-		for y in range(-1, room_size + 1):
-			tile_map.set_cell(LAYER_GROUND, Vector2i(x, y), 0, TILE_GROUND)
-			
-			if x == -1 or x == room_size or y == -1 or y == room_size:
-				tile_map.set_cell(LAYER_WALLS, Vector2i(x, y), 0, TILE_WALL)
-			elif x % 5 == 0 and y % 5 == 0 and x > 0 and y > 0 and x < room_size and y < room_size:
-				# Колонны
-				tile_map.set_cell(LAYER_WALLS, Vector2i(x, y), 0, TILE_WALL)
-				_spawn_prop(Vector2(x, y) * tile_size, "🕯️", false, false) # Факел на колонне
-			elif randf() < 0.06:
-				if randf() < 0.4:
-					tile_map.set_cell(LAYER_WALLS, Vector2i(x, y), 0, TILE_OBSTACLE)
-				else:
-					var props = ["📦", "🛢️", "🏺", "🪵", "🗿", "🕸️", "🦴", "🍄"]
-					var prop_emoji = props[randi() % props.size()]
-					var is_solid = prop_emoji not in ["🕸️", "🦴", "🍄"]
-					var is_destructible = prop_emoji != "🗿"
-					_spawn_prop(Vector2(x, y) * tile_size, prop_emoji, is_solid, is_destructible)
-	
-	# Добавим несколько случайных внутренних стен (перегородок)
-	for i in range(5):
-		var start_x = randi_range(2, room_size - 8)
-		var start_y = randi_range(2, room_size - 8)
-		var length = randi_range(3, 8)
-		var is_horizontal = randf() > 0.5
-		
-		for j in range(length):
-			var wx = start_x + (j if is_horizontal else 0)
-			var wy = start_y + (0 if is_horizontal else j)
-			tile_map.set_cell(LAYER_WALLS, Vector2i(wx, wy), 0, TILE_WALL)
-			
-			# Иногда ставим факел на стену
-			if randf() < 0.2:
-				_spawn_prop(Vector2(wx, wy) * tile_size, "🕯️", false, false)
-	
-	# Гарантированный путь
-	_ensure_path(Vector2i(2, 2), Vector2i(room_size - 2, room_size - 2))
-	
-	# Секретная комната
-	var secret_x = room_size + 2
-	var secret_y = 5
-	for x in range(room_size, room_size + 5):
-		for y in range(2, 8):
-			if x == room_size and y == 5:
-				# Секретная стена (проходимая)
-				var secret_wall = SECRET_WALL_SCENE.instantiate()
-				secret_wall.position = Vector2(x, y) * tile_size
-				entities_container.add_child(secret_wall)
-			elif x == room_size or x == room_size + 4 or y == 2 or y == 7:
-				tile_map.set_cell(LAYER_WALLS, Vector2i(x, y), 0, TILE_WALL)
-			else:
-				tile_map.set_cell(LAYER_GROUND, Vector2i(x, y), 0, TILE_GROUND)
-				
-	# Сыр в секретной комнате
-	var cheese = ITEM_CHEESE_SCENE.instantiate()
-	cheese.position = Vector2(secret_x, secret_y) * tile_size
-	entities_container.add_child(cheese)
-	
-	# Сброс позиции игрока
-	player.position = Vector2(2, 2) * tile_size
-	
-	# Враги
-	var enemy_count = 5 + GameManager.current_stage * 2
-	for i in range(enemy_count):
-		var rand = randf()
-		var enemy_scene = ENEMY_PEASANT_SCENE
-		
-		if GameManager.current_stage > 1:
-			if rand > 0.8:
-				enemy_scene = ENEMY_METALIST_SCENE
-			elif rand > 0.6:
-				enemy_scene = ENEMY_KNIGHT_SCENE
-			elif rand > 0.4:
-				enemy_scene = ENEMY_ARCHER_SCENE
-				
-		var enemy = enemy_scene.instantiate()
-		enemy.position = Vector2(randf_range(2, room_size - 2), randf_range(2, room_size - 2)) * tile_size
-		entities_container.add_child(enemy)
-	
-	# Boss Heads (Every 3rd level)
-	if GameManager.current_stage % 3 == 0:
-		for i in range(3):
-			var boss = ENEMY_BOSS_SCENE.instantiate()
-			boss.position = Vector2(room_size - 5, 5 + i * 5) * tile_size
-			entities_container.add_child(boss)
-		
-		var hud = get_tree().current_scene.get_node_or_null("CanvasLayer/HUD")
-		if hud and hud.has_method("show_message"):
-			hud.show_message("BOSS BATTLE: THE THREE HEADS")
-	
-	# Козы
-	for i in range(8):
-		var goat = ITEM_GOAT_SCENE.instantiate()
-		goat.position = Vector2(randf_range(2, room_size - 2), randf_range(2, room_size - 2)) * tile_size
-		entities_container.add_child(goat)
-		
-	# Портал
-	var portal = PORTAL_SCENE.instantiate()
-	portal.position = Vector2(room_size - 2, room_size - 2) * tile_size
-	entities_container.add_child(portal)
+var merchant = MERCHANT_SCENE.instantiate()
+merchant.position = Vector2(hub_end_x * 0.7, -50)
+entities_container.add_child(merchant)
 
-func _ensure_path(start: Vector2i, end: Vector2i):
-	var current = start
-	var safety = 0
-	
-	while current != end and safety < 1000:
-		safety += 1
-		
-		# Убираем стену
-		tile_map.set_cell(LAYER_WALLS, current, -1) # -1 удаляет тайл
-		_clear_props_at(current * tile_map.tile_set.tile_size.x)
-		
-		# Двигаемся к цели
-		if current.x < end.x: current.x += 1
-		elif current.x > end.x: current.x -= 1
-		elif current.y < end.y: current.y += 1
-		elif current.y > end.y: current.y -= 1
-		
-		# Расширяем путь (убираем соседа)
-		tile_map.set_cell(LAYER_WALLS, Vector2i(current.x + 1, current.y), -1)
-		_clear_props_at(Vector2(current.x + 1, current.y) * tile_map.tile_set.tile_size.x)
+_spawn_prop(Vector2(hub_end_x * 0.2, -80), "🌳", false, false)
+_spawn_prop(Vector2(hub_end_x * 0.8, -80), "🪨", true, false)
 
-func _clear_props_at(pos: Vector2):
-	for child in entities_container.get_children():
-		if child.is_in_group("props") and child.position.distance_to(pos) < 10.0:
-			child.queue_free()
+func _generate_procedural_level() -> void:
+var target_platforms = initial_platforms + int(GameManager.current_stage * 1.5) if GameManager.has_method("get_current_stage") else initial_platforms + 5
+print("Generating Dungeon Level with ", target_platforms, " platforms")
+
+_create_platform(0, platform_min_width * 1.5, 0, true)
+generated_platforms.append({"start_x": 0.0, "end_x": platform_min_width * 1.5, "y": 0.0, "width": platform_min_width * 1.5, "is_start": true})
+
+last_platform_end_x = platform_min_width * 1.5
+last_platform_y = 0.0
+current_platform_count = 1
+
+while current_platform_count < target_platforms:
+_generate_next_platform()
+
+_spawn_portal_at_end()
+_spawn_enemies_across_level()
+_spawn_collectibles()
+
+func _generate_next_platform() -> void:
+var gap = randf_range(platform_gap_min, platform_gap_max)
+var new_start_x = last_platform_end_x + gap
+var new_width = randf_range(platform_min_width, platform_max_width)
+var height_change = randf_range(-height_variation, height_variation)
+var new_y = clamp(last_platform_y + height_change, platform_min_height, platform_max_height)
+var should_spawn_bridge = gap >= bridge_min_gap_for_bridge and randf() < bridge_spawn_chance
+
+_create_platform(new_start_x, new_width, new_y, false)
+
+if should_spawn_bridge:
+_spawn_bridge(last_platform_end_x, new_start_x, last_platform_y, new_y)
+
+generated_platforms.append({"start_x": new_start_x, "end_x": new_start_x + new_width, "y": new_y, "width": new_width, "gap_before": gap, "has_bridge": should_spawn_bridge})
+
+last_platform_end_x = new_start_x + new_width
+last_platform_y = new_y
+current_platform_count += 1
+platform_spawned.emit(current_platform_count, new_y)
+
+func _create_platform(start_x: float, width: float, y_pos: float, is_solid: bool) -> void:
+var tile_size = TILE_SIZE
+var start_tile = int(start_x / tile_size)
+var end_tile = int((start_x + width) / tile_size)
+var y_tile = int(y_pos / tile_size)
+
+for x in range(start_tile, end_tile + 1):
+if tile_map:
+tile_map.set_cell(LAYER_GROUND, Vector2i(x, y_tile), 0, Vector2i(0, 0))
+for wy in range(1, 4):
+tile_map.set_cell(LAYER_GROUND, Vector2i(x, y_tile + wy), 0, Vector2i(1, 0))
+
+func _spawn_bridge(start_x: float, end_x: float, start_y: float, end_y: float) -> void:
+var bridge_mid_x = (start_x + end_x) / 2.0
+var bridge_y = max(start_y, end_y) - 30
+if BRIDGE_SEGMENT_SCENE:
+var bridge = BRIDGE_SEGMENT_SCENE.instantiate()
+bridge.position = Vector2(bridge_mid_x, bridge_y)
+bridge.rotation = atan2(end_y - start_y, end_x - start_x)
+entities_container.add_child(bridge)
+bridge_connected.emit(start_x, end_x)
+
+func _spawn_portal_at_end() -> void:
+if generated_platforms.is_empty():
+return
+var last_platform = generated_platforms[-1]
+var portal_x = last_platform["start_x"] + last_platform["width"] * 0.7
+var portal_y = last_platform["y"] - 50
+var portal = PORTAL_SCENE.instantiate()
+portal.position = Vector2(portal_x, portal_y)
+entities_container.add_child(portal)
+print("Portal spawned at: ", Vector2(portal_x, portal_y))
+
+func _spawn_enemies_across_level() -> void:
+var enemy_count = 3 + int(GameManager.current_stage * 2) if GameManager.has_method("get_current_stage") else 5
+for i in range(enemy_count):
+if generated_platforms.size() < 2:
+break
+var platform_idx = randi_range(1, generated_platforms.size() - 1)
+var platform = generated_platforms[platform_idx]
+var enemy_x = platform["start_x"] + randf_range(platform["width"] * 0.2, platform["width"] * 0.8)
+var enemy_y = platform["y"] - 60
+var enemy_scene = _select_enemy_type()
+if enemy_scene:
+var enemy = enemy_scene.instantiate()
+enemy.position = Vector2(enemy_x, enemy_y)
+entities_container.add_child(enemy)
+
+func _select_enemy_type() -> PackedScene:
+var rand = randf()
+var stage = GameManager.current_stage if GameManager.has_member("current_stage") else 1
+if stage > 2 and rand > 0.8:
+return ENEMY_MAGE_SCENE
+elif stage > 1 and rand > 0.6:
+return ENEMY_ARCHER_SCENE
+elif rand > 0.4:
+return ENEMY_KNIGHT_SCENE
+else:
+return ENEMY_PEASANT_SCENE
+
+func _spawn_collectibles() -> void:
+var goat_count = 5 + randi() % 3
+for i in range(goat_count):
+if generated_platforms.is_empty():
+break
+var platform_idx = randi() % generated_platforms.size()
+var platform = generated_platforms[platform_idx]
+var goat_x = platform["start_x"] + randf_range(platform["width"] * 0.3, platform["width"] * 0.7)
+var goat_y = platform["y"] - 40
+var goat = ITEM_GOAT_SCENE.instantiate()
+goat.position = Vector2(goat_x, goat_y)
+entities_container.add_child(goat)
+
+var cheese_count = 2 + randi() % 2
+for i in range(cheese_count):
+if generated_platforms.size() < 3:
+break
+var platform_idx = randi_range(2, generated_platforms.size() - 1)
+var platform = generated_platforms[platform_idx]
+var cheese_x = platform["start_x"] + randf_range(platform["width"] * 0.4, platform["width"] * 0.6)
+var cheese_y = platform["y"] - 80
+var cheese = ITEM_CHEESE_SCENE.instantiate()
+cheese.position = Vector2(cheese_x, cheese_y)
+entities_container.add_child(cheese)
+
+func _spawn_prop(pos: Vector2, emoji: String, is_solid: bool = true, is_destructible: bool = true) -> void:
+if not PROP_SCENE:
+return
+var prop = PROP_SCENE.instantiate()
+prop.position = pos
+prop.emoji = emoji
+prop.is_solid = is_solid
+prop.is_destructible = is_destructible
+entities_container.add_child(prop)
+
+func get_platform_at_x(x_pos: float) -> Dictionary:
+for platform in generated_platforms:
+if x_pos >= platform["start_x"] and x_pos <= platform["end_x"]:
+return platform
+return {}
+
+func get_nearest_platform_y(x_pos: float) -> float:
+var platform = get_platform_at_x(x_pos)
+if platform.is_empty():
+return 0.0
+return platform["y"]
+
+func get_generation_stats() -> Dictionary:
+return {"platform_count": current_platform_count, "level_length": last_platform_end_x, "platforms": generated_platforms.size()}

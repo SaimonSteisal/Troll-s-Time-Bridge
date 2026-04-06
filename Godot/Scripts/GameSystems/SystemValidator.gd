@@ -91,7 +91,7 @@ func _check_resource_classes() -> void:
 	if not goat_cheese_valid:
 		push_error("[SystemValidator] GoatCheeseResource is invalid!")
 
-func _is_script_class_registered(class_name: String) -> bool:
+func _is_script_class_registered(p_class_name: String) -> bool:
 	# Check if a custom class_name is registered by scanning script files
 	var script_paths = [
 		"res://Godot/Scenes/Entities/Projectiles/Projectile.gd"
@@ -104,7 +104,7 @@ func _is_script_class_registered(class_name: String) -> bool:
 				var source_code = file.get_as_text()
 				file.close()
 				
-				if source_code.contains("class_name " + class_name):
+				if source_code.contains("class_name " + p_class_name):
 					return true
 	
 	return false

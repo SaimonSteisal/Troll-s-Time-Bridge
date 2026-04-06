@@ -1,6 +1,5 @@
 # Godot/Autoloads/BuffManager.gd
 extends Node
-class_name BuffManager
 
 signal buff_added(buff_type: String, duration: float)
 signal buff_removed(buff_type: String)
@@ -32,8 +31,6 @@ var buff_resources: Dictionary = {}
 var base_speed_multiplier: float = 1.0
 var base_time_dilation: float = 1.0
 var base_strength_multiplier: float = 1.0
-
-@onready var resource_loader: ResourceLoader = ResourceLoader
 
 func _ready() -> void:
 	_load_buff_resources()
@@ -99,8 +96,7 @@ func add_buff(buff_type: BuffType, duration: float = -1.0, potency: float = -1.0
 		active_buffs[existing_index].potency = final_potency
 	else:
 		# Add new buff
-		var new_buff = BuffInstance.new()
-		new_buff._init(buff_type, final_duration, final_potency, description)
+		var new_buff = BuffInstance.new(buff_type, final_duration, final_potency, description)
 		active_buffs.append(new_buff)
 	
 	_recalculate_modifiers()
@@ -114,7 +110,8 @@ func remove_buff(buff_type: BuffType) -> void:
 			break
 	
 	if index != -1:
-		var removed_buff = active_buffs.remove_at(index)
+		var removed_buff: BuffInstance = active_buffs[index]
+		active_buffs.remove_at(index)
 		_recalculate_modifiers()
 		buff_removed.emit(_buff_type_to_string(removed_buff.buff_type))
 		if removed_buff.timer < removed_buff.duration:

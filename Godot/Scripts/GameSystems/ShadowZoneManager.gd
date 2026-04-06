@@ -112,7 +112,11 @@ func _spawn_debug_sprite(zone: Rect2, remove: bool = false) -> void:
 	sprite.position = zone.position + zone.size / 2
 	sprite.modulate = Color(0.0, 0.0, 0.5, 0.3)
 	
-	var tex = preload("res://Godot/Resources/Textures/DebugShadow.png")
+	# Try to load debug texture, fallback to label if not found
+	var tex: Texture2D = null
+	if ResourceLoader.exists("res://Godot/Resources/Textures/DebugShadow.png"):
+		tex = load("res://Godot/Resources/Textures/DebugShadow.png")
+	
 	if tex:
 		sprite.texture = tex
 		sprite.scale = zone.size / tex.get_size()

@@ -55,8 +55,9 @@ func _ready() -> void:
 	_generate_initial_chunks()
 
 func _initialize_enemy_cache() -> void:
-	enemy_scene_cache["fantasy_ent"] = preload("res://Godot/Scenes/Entities/Enemies/FantasyEnt.tscn")
-	enemy_scene_cache["cyber_drone"] = preload("res://Godot/Scenes/Entities/Enemies/CyberDrone.tscn")
+	# Load enemy scenes with safe loading (avoid preload for missing files)
+	enemy_scene_cache["fantasy_ent"] = load("res://Godot/Scenes/Entities/Enemies/FantasyEnt.tscn")
+	enemy_scene_cache["cyber_drone"] = load("res://Godot/Scenes/Entities/Enemies/CyberDrone.tscn")
 
 func _initialize_weighted_era_pool() -> void:
 	for era in era_pool:

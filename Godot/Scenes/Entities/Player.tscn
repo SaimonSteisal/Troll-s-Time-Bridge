@@ -32,3 +32,8 @@ collision_mask = 4
 position = Vector2(24, 0)
 shape = SubResource("RectangleShape2D_1")
 disabled = true
+
+[node name="CrouchCollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, 8)
+shape = SubResource("RectangleShape2D_1")
+disabled = true

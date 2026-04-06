@@ -1,0 +1,58 @@
+[gd_scene load_steps=3 format=3 uid="UID://GameplayTest"]
+
+[ext_resource type="PackedScene" path="res://Godot/Scenes/Entities/Player.tscn" id="1"]
+[ext_resource type="PackedScene" path="res://Godot/Scenes/Entities/Items/Goat.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://Godot/Scenes/Entities/Items/Cheese.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://Godot/Scenes/LevelGenerator/BridgeSegment.tscn" id="4"]
+
+[node name="GameplayTest" type="Node2D"]
+
+# Core Systems
+[node name="GameManager" type="Node"]
+script = preload("res://Godot/Autoloads/GameManager.gd")
+
+[node name="BuffManager" type="Node"]
+script = preload("res://Godot/Autoloads/BuffManager.gd")
+
+[node name="DayNightCycle" type="Node"]
+script = preload("res://Godot/Scripts/GameSystems/DayNightCycle.gd")
+
+[node name="ShadowZoneManager" type="Node"]
+script = preload("res://Godot/Scripts/GameSystems/ShadowZoneManager.gd")
+
+[node name="GoatSpawner" type="Node2D"]
+script = preload("res://Godot/Scripts/LevelGenerator/GoatSpawner.gd")
+
+# Level Generation
+[node name="ChunkGenerator" type="Node2D"]
+script = preload("res://Godot/Scripts/LevelGenerator/ChunkGenerator.gd")
+chunk_scene = ExtResource("4")
+initial_chunks = 2
+
+# Bridge System
+[node name="BridgeGenerator" type="Node2D"]
+script = preload("res://Godot/Scripts/bridge_generator.gd")
+bridge_segment_scene = ExtResource("4")
+segment_length = 120
+segment_count = 6
+max_height_variance = 40
+
+# Entities
+[node name="Player" type="CharacterBody2D"]
+script = ExtResource("1")
+position = Vector2(100, 300)
+name = "Player"
+groups = ["player"]
+
+# Test Items
+[node name="TestGoat" type="Area2D"]
+script = preload("res://Godot/Scenes/Entities/Items/Goat.gd")
+position = Vector2(400, 300)
+
+[node name="TestCheese" type="Area2D"]
+script = preload("res://Godot/Scenes/Entities/Items/Cheese.gd")
+position = Vector2(500, 300)
+
+# UI
+[node name="HUD" type="CanvasLayer"]
+script = preload("res://Godot/Scripts/UI/HUDController.gd")

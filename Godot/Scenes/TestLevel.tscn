@@ -1,0 +1,48 @@
+[gd_scene load_steps=5 format=3 uid="UID://TestLevel"]
+
+[ext_resource type="PackedScene" path="res://Godot/Scenes/LevelGenerator/BridgeSegment.tscn" id="1"]
+[ext_resource type="PackedScene" path="res://Godot/Scenes/UI/HUD.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://Godot/Scenes/Entities/Player.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://Godot/Scenes/Entities/Enemies/FantasyEnt.tscn" id="4"]
+[ext_resource type="PackedScene" path="res://Godot/Scenes/Entities/Enemies/CyberDrone.tscn" id="5"]
+
+[node name="TestLevel" type="Node2D"]
+
+# Game Systems
+[node name="DayNightCycle" type="Node"]
+script = preload("res://Godot/Scripts/GameSystems/DayNightCycle.gd")
+
+[node name="ShadowZoneManager" type="Node"]
+script = preload("res://Godot/Scripts/GameSystems/ShadowZoneManager.gd")
+
+[node name="BuffManager" type="Node"]
+script = preload("res://Godot/Autoloads/BuffManager.gd")
+
+[node name="ChunkGenerator" type="Node2D"]
+script = preload("res://Godot/Scripts/LevelGenerator/ChunkGenerator.gd")
+chunk_scene = ExtResource("1")
+initial_chunks = 3
+buffer_chunks = 2
+
+[node name="GoatSpawner" type="Node2D"]
+script = preload("res://Godot/Scripts/LevelGenerator/GoatSpawner.gd")
+goat_scene = preload("res://Godot/Scenes/Entities/Items/Goat.tscn")
+
+# Entities
+[node name="Player" type="CharacterBody2D"]
+script = ExtResource("3")
+name = "Player"
+groups = ["player"]
+position = Vector2(100, 300)
+
+[node name="HUD" type="CanvasLayer"]
+script = preload("res://Godot/Scripts/UI/HUDController.gd")
+
+# Test enemies (placed manually for testing)
+[node name="TestFantasyEnt" type="CharacterBody2D" parent="."]
+script = ExtResource("4")
+position = Vector2(500, 300)
+
+[node name="TestCyberDrone" type="CharacterBody2D" parent="."]
+script = ExtResource("5")
+position = Vector2(800, 200)

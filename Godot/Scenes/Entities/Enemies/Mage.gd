@@ -1,3 +1,7 @@
+# Godot/Scenes/Entities/Enemies/Mage.gd
+# Mage enemy for side-scrolling 2D platformer
+# Ranged enemy that shoots spread projectiles
+
 extends Enemy
 class_name Mage
 
@@ -22,20 +26,19 @@ func _physics_process(delta: float):
 func _behavior(delta: float, dist: float):
 	var dir = (target.global_position - global_position).normalized()
 	
-	# Mage behavior: Kite the player, shoot spread projectiles
+	# Mage behavior: Kite the player, shoot spread projectiles (horizontal only)
 	if dist > attack_range:
-		# Move towards player
-		velocity = dir * speed
-		move_and_slide()
+		# Move towards player horizontally
+		velocity.x = dir.x * speed
 	elif dist < attack_range * 0.6:
-		# Move away from player (kiting)
-		velocity = -dir * speed
-		move_and_slide()
+		# Move away from player (kiting) horizontally
+		velocity.x = -dir.x * speed
 	else:
 		# Stop and shoot
-		velocity = Vector2.ZERO
+		velocity.x = 0
 		_attack(delta)
 		
+	# Flip sprite based on direction
 	if dir.x > 0:
 		sprite.flip_h = false
 	elif dir.x < 0:
@@ -46,15 +49,18 @@ func _attack(delta: float):
 		current_shoot_cooldown = shoot_cooldown
 		
 		var dir = (target.global_position - global_position).normalized()
-		var base_angle = dir.angle()
+		var base_angle = atan2(dir.y, dir.x)
 		
-		# Shoot 3 projectiles in a spread
+		# Shoot 3 projectiles in a spread (adjusted for side-scroller arc)
 		var angles = [base_angle - 0.3, base_angle, base_angle + 0.3]
 		
 		for angle in angles:
 			var proj = projectile_scene.instantiate() as Projectile
 			if proj:
 				proj.global_position = global_position
-				proj.direction = Vector2(cos(angle), sin(angle))
-				proj.rotation = angle
+				# Ensure projectile has upward arc for side-scroller
+				var dir_vec = Vector2(cos(angle), sin(angle))
+				dir_vec.y = max(-0.5, dir_vec.y) # Limit downward angle
+				proj.direction = dir_vec.normalized()
+				proj.rotation = proj.direction.angle()
 				get_tree().current_scene.add_child(proj)

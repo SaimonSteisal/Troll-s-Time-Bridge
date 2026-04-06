@@ -8,7 +8,7 @@ class_name Projectile
 @export var speed: float = 300.0
 @export var damage: int = 2
 @export var lifetime: float = 3.0
-@export var gravity: float = 980.0 # Gravity for projectile arc
+@export var projectile_gravity: float = 980.0 # Gravity for projectile arc
 
 var direction: Vector2 = Vector2.ZERO
 
@@ -24,7 +24,7 @@ func _ready() -> void:
 
 func _physics_process(delta: float) -> void:
 	# Apply gravity to create arc (side-scroller projectile physics)
-	direction.y += gravity * delta / speed
+	direction.y += projectile_gravity * delta / speed
 	position += direction * speed * delta
 
 func _on_body_entered(body: Node2D) -> void:

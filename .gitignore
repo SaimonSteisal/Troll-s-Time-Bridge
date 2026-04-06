@@ -1,25 +1,24 @@
 ```
 # Godot-specific ignores
-.addons/
-.import/
-.bin/
+*.import
+*.remap
+.project
+.godot/
 
 # Build artifacts
-*.import
-*.scn.import
-*.tres.import
-*.res.import
-*.png.import
-*.jpg.import
-*.mesh.import
-
-# Temporary files
-*.tmp
-*.backup
-
-# Logs
-*.log
-
-# Exported game files
 export_presets.cfg
+
+# Dependencies
+addons/
+bin/
+
+# Editor
+.vscode/
+.idea/
+*.tmp
+*.bak
+
+# System
+.DS_Store
+Thumbs.db
 ```

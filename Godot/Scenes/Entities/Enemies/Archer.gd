@@ -9,7 +9,7 @@ class_name Archer
 @export var shoot_cooldown: float = 2.0
 var current_shoot_cooldown: float = 0.0
 
-func _ready():
+func _ready() -> void:
 	super._ready()
 	max_hp = 15
 	current_hp = max_hp
@@ -18,12 +18,12 @@ func _ready():
 	aggro_range = 500.0
 	attack_range = 250.0 # Ranged attack
 
-func _physics_process(delta: float):
+func _physics_process(delta: float) -> void:
 	if current_shoot_cooldown > 0:
 		current_shoot_cooldown -= delta
 	super._physics_process(delta)
 
-func _behavior(delta: float, dist: float):
+func _behavior(delta: float, dist: float) -> void:
 	var dir = (target.global_position - global_position).normalized()
 	
 	# Archer behavior: Kite the player (horizontal only)
@@ -44,7 +44,7 @@ func _behavior(delta: float, dist: float):
 	elif dir.x < 0:
 		sprite.flip_h = true
 
-func _attack(delta: float):
+func _attack(delta: float) -> void:
 	if current_shoot_cooldown <= 0 and projectile_scene:
 		current_shoot_cooldown = shoot_cooldown
 		var proj = projectile_scene.instantiate() as Projectile

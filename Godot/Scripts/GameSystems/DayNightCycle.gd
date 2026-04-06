@@ -147,6 +147,8 @@ func _check_environment_shadow(pos: Vector2) -> bool:
 	query.collision_mask = 1
 	
 	var space_state = get_world_2d().direct_space_state
+	if space_state == null:
+		return false
 	var result = space_state.intersect_point(query, 1)
 	
 	return result.size() > 0

@@ -1,3 +1,7 @@
+# Godot/Scenes/Entities/Enemies/Knight.gd
+# Knight enemy for side-scrolling 2D platformer
+# Slow but tanky melee enemy
+
 extends Enemy
 class_name Knight
 
@@ -11,12 +15,13 @@ func _ready():
 	attack_range = 50.0
 
 func _behavior(delta: float, dist: float):
-	# Knight behavior: Slow but tanky, chases player
+	# Knight behavior: Slow but tanky, chases player horizontally
 	if dist > attack_range:
 		var dir = (target.global_position - global_position).normalized()
-		velocity = dir * speed
-		move_and_slide()
+		# Only move horizontally (side-scrolling)
+		velocity.x = dir.x * speed
 		
+		# Flip sprite based on direction
 		if dir.x > 0:
 			sprite.flip_h = false
 		elif dir.x < 0:

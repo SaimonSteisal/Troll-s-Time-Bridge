@@ -1,24 +1,32 @@
 ```
-# Godot specific files
-.godot/
+# Godot specific ignores
+.addons/
+.import/
+bin/
+.autosave/
+
+# Build artifacts
 *.import
 *.remap
 
-# Compressed files
-*.zip
+# Temporary files
+*.tmp
+*.backup
 
-# Editor/IDE files
+# Editor files
 .vscode/
 .idea/
 *.swp
 *.swo
-*.tmp
 
 # Logs
 *.log
 
-# Environment files
-.env
-.env.local
-*.env.*
+# Compressed archives
+*.zip
+*.rar
+*.7z
+*.tar
+*.gz
+*.bz2
 ```

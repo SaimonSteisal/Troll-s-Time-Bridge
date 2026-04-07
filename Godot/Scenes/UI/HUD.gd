@@ -17,11 +17,11 @@ extends CanvasLayer
 
 var player_node: Node2D = null
 
-func _ready():
-	# Connect signals
-	GameManager.connect("goats_changed", _on_goats_changed)
-	GameManager.connect("cheese_changed", _on_cheese_changed)
-	GameManager.connect("health_changed", _on_health_changed)
+func _ready() -> void:
+	# Connect to EventBus signals for decoupled communication
+	EventBus.player_health_changed.connect(_on_player_health_changed)
+	EventBus.goat_collected.connect(_on_goat_collected)
+	EventBus.era_changed.connect(_on_era_changed)
 	
 	pause_button.pressed.connect(_on_pause_pressed)
 	
@@ -30,11 +30,10 @@ func _ready():
 	shrink_button.button_down.connect(func(): Input.action_press("shrink"))
 	shrink_button.button_up.connect(func(): Input.action_release("shrink"))
 	
-	# Find player to connect health signal
+	# Find player to get initial values
 	player_node = get_tree().get_first_node_in_group("player")
-	if player_node:
-		player_node.connect("health_changed", _on_health_changed)
-		# Init values
+	if player_node and is_instance_valid(player_node):
+		# Init values from GameManager
 		health_bar.max_value = GameManager.player_stats.max_hp
 		health_bar.value = GameManager.current_hp
 		hp_label.text = "%d/%d" % [GameManager.current_hp, GameManager.player_stats.max_hp]
@@ -42,7 +41,7 @@ func _ready():
 		size_bar.max_value = GameManager.player_stats.max_size
 		size_bar.value = player_node.scale.x
 	
-	_on_goats_changed(GameManager.goats)
+	_on_goat_collected(GameManager.goats)
 	_on_cheese_changed(GameManager.current_cheese)
 	_update_stage_label()
 	
@@ -53,7 +52,16 @@ func _ready():
 	else:
 		era_label.text = "Era " + str(GameManager.current_era_index)
 
-func _process(_delta):
+func _exit_tree() -> void:
+	# Disconnect signals to prevent memory leaks
+	if EventBus.player_health_changed.is_connected(_on_player_health_changed):
+		EventBus.player_health_changed.disconnect(_on_player_health_changed)
+	if EventBus.goat_collected.is_connected(_on_goat_collected):
+		EventBus.goat_collected.disconnect(_on_goat_collected)
+	if EventBus.era_changed.is_connected(_on_era_changed):
+		EventBus.era_changed.disconnect(_on_era_changed)
+
+func _process(_delta: float) -> void:
 	if player_node and is_instance_valid(player_node):
 		size_bar.value = player_node.scale.x
 		
@@ -63,13 +71,8 @@ func _process(_delta):
 		if shrink_button:
 			shrink_button.disabled = player_node.scale.x <= GameManager.player_stats.min_size + 0.01
 
-func _on_goats_changed(amount: int):
-	goat_label.text = str(amount)
-
-func _on_cheese_changed(amount: int):
-	cheese_label.text = str(amount)
-
-func _on_health_changed(new_hp: int, max_hp: int):
+# ==================== EVENT BUS SIGNAL HANDLERS ====================
+func _on_player_health_changed(new_hp: int, max_hp: int) -> void:
 	health_bar.max_value = max_hp
 	var tween = create_tween()
 	tween.tween_property(health_bar, "value", new_hp, 0.2)
@@ -79,6 +82,19 @@ func _on_health_changed(new_hp: int, max_hp: int):
 		icon_label.text = "💀"
 	else:
 		icon_label.text = "👹"
+
+func _on_goat_collected(amount: int) -> void:
+	goat_label.text = str(amount)
+
+func _on_era_changed(new_era_name: String) -> void:
+	era_label.text = new_era_name
+
+# ==================== LEGACY HANDLERS (for backward compatibility) ====================
+func _on_goats_changed(amount: int) -> void:
+	_on_goat_collected(amount)
+
+func _on_cheese_changed(amount: int) -> void:
+	cheese_label.text = str(amount)
 
 func show_message(text: String, duration: float = 2.0):
 	message_label.text = text

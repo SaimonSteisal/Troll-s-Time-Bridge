@@ -1,18 +1,22 @@
 extends Item
 class_name Goat
 
-func _ready():
+func _ready() -> void:
 	super._ready()
 	type = "goat"
 	value = 1
 
-func _collect(player: Node2D):
+func _collect(player: Node2D) -> void:
 	GameManager.goats += value
+	# Emit signal via EventBus for decoupled communication
+	EventBus.goat_collected.emit(GameManager.goats)
+	
 	# Drop cheese
 	var cheese_scene = preload("res://Godot/Scenes/Entities/Items/Cheese.tscn")
 	if cheese_scene:
 		var cheese = cheese_scene.instantiate()
 		cheese.global_position = global_position
-		get_parent().add_child(cheese)
-		
+		if is_instance_valid(get_parent()):
+			get_parent().add_child(cheese)
+	
 	super._collect(player)

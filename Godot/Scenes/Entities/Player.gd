@@ -14,6 +14,17 @@ signal buff_removed(buff_type: String)
 signal attack_performed(combo_index: int)
 signal state_changed(new_state: PlayerState)
 
+# ==================== NODE REFERENCES ====================
+@onready var sprite: Sprite2D = $Sprite2D
+@onready var collision_shape: CollisionShape2D = $CollisionShape2D
+@onready var attack_area: Area2D = $AttackArea
+@onready var camera: Camera2D = $Camera2D
+@onready var crouch_collision_shape: CollisionShape2D = $CrouchCollisionShape2D if has_node("CrouchCollisionShape2D") else null
+@onready var animation_player: AnimationPlayer = $AnimationPlayer if has_node("AnimationPlayer") else null
+
+# Cached reference to BuffManager (avoid repeated get_node calls)
+var _buff_manager: Node = null
+
 # ==================== CHARACTERISTICS ====================
 @export_group("Movement")
 @export var speed_base: float = 300.0
@@ -57,26 +68,31 @@ var coyote_time_timer: float = 0.0
 var jump_buffer_timer: float = 0.0
 var can_use_coyote_time: bool = false
 
-# ==================== NODE REFERENCES ====================
-@onready var sprite: Sprite2D = $Sprite2D
-@onready var collision_shape: CollisionShape2D = $CollisionShape2D
-@onready var attack_area: Area2D = $AttackArea
-@onready var camera: Camera2D = $Camera2D
-@onready var crouch_collision_shape: CollisionShape2D = $CrouchCollisionShape2D if has_node("CrouchCollisionShape2D") else null
-@onready var animation_player: AnimationPlayer = $AnimationPlayer if has_node("AnimationPlayer") else null
-
 # ==================== LIFECYCLE METHODS ====================
 func _ready() -> void:
 	_setup_input_mappings()
 	hunger_level = 0.0
 	if camera:
 		camera.make_current()
+	
+	# Cache BuffManager reference to avoid repeated get_node calls
 	if GameManager.has_node("BuffManager"):
-		var buff_manager = GameManager.get_node("BuffManager")
-		buff_manager.buff_added.connect(_on_buff_added)
-		buff_manager.buff_removed.connect(_on_buff_removed)
-		buff_manager.stats_changed.connect(_on_buff_stats_changed)
+		_buff_manager = GameManager.get_node("BuffManager")
+		_buff_manager.buff_added.connect(_on_buff_added)
+		_buff_manager.buff_removed.connect(_on_buff_removed)
+		_buff_manager.stats_changed.connect(_on_buff_stats_changed)
+	
 	_setup_collision_shapes()
+
+func _exit_tree() -> void:
+	# Disconnect signals to prevent memory leaks
+	if _buff_manager and is_instance_valid(_buff_manager):
+		if _buff_manager.buff_added.is_connected(_on_buff_added):
+			_buff_manager.buff_added.disconnect(_on_buff_added)
+		if _buff_manager.buff_removed.is_connected(_on_buff_removed):
+			_buff_manager.buff_removed.disconnect(_on_buff_removed)
+		if _buff_manager.stats_changed.is_connected(_on_buff_stats_changed):
+			_buff_manager.stats_changed.disconnect(_on_buff_stats_changed)
 
 func _physics_process(delta: float) -> void:
 	_update_coyote_time(delta)
@@ -101,9 +117,8 @@ func _apply_gravity(delta: float) -> void:
 func _handle_movement(delta: float) -> void:
 	var input_dir := Input.get_axis("move_left", "move_right")
 	var speed_modifier := 1.0
-	if GameManager.has_node("BuffManager"):
-		var buff_manager = GameManager.get_node("BuffManager")
-		speed_modifier = buff_manager.get_speed_modifier()
+	if _buff_manager and is_instance_valid(_buff_manager):
+		speed_modifier = _buff_manager.get_speed_modifier()
 	var current_max_speed := speed_base * speed_modifier
 	if is_crouching:
 		current_max_speed = speed_crouch * speed_modifier
@@ -226,9 +241,8 @@ func _update_combo_timer(delta: float) -> void:
 # ==================== HUNGER & COOLDOWN SYSTEMS ====================
 func _update_hunger(delta: float) -> void:
 	var time_dilation := 1.0
-	if GameManager.has_node("BuffManager"):
-		var buff_manager = GameManager.get_node("BuffManager")
-		time_dilation = buff_manager.get_time_dilation()
+	if _buff_manager and is_instance_valid(_buff_manager):
+		time_dilation = _buff_manager.get_time_dilation()
 	hunger_level = clamp(hunger_level + (hunger_rate / time_dilation) * delta, 0.0, max_hunger)
 	hunger_changed.emit(hunger_level / max_hunger)
 
@@ -245,21 +259,21 @@ func eat_cheese() -> void:
 	if current_cheese > 0:
 		current_cheese -= 1
 		cheese_changed.emit(current_cheese)
-		if GameManager.has_node("BuffManager"):
-			var buff_manager = GameManager.get_node("BuffManager")
+		if _buff_manager and is_instance_valid(_buff_manager):
 			var buff_type = randi() % 3
 			var duration = 5.0 + randf() * 5.0
 			var potency = 1.2 + randf() * 0.8
 			match buff_type:
-				0: buff_manager.add_speed_buff(duration, potency)
-				1: buff_manager.add_time_slow_buff(duration, potency)
-				2: buff_manager.add_strength_buff(duration, potency)
+				0: _buff_manager.add_speed_buff(duration, potency)
+				1: _buff_manager.add_time_slow_buff(duration, potency)
+				2: _buff_manager.add_strength_buff(duration, potency)
 
 func take_damage(amount: int) -> void:
 	GameManager.current_hp -= amount
-	GameManager.health_changed.emit(GameManager.current_hp, GameManager.player_stats.max_hp)
+	# Emit signal via EventBus for decoupled communication
+	EventBus.player_health_changed.emit(GameManager.current_hp, GameManager.player_stats.max_hp)
 	if GameManager.current_hp <= 0:
-		GameManager.player_died.emit()
+		EventBus.player_died.emit()
 		queue_free()
 
 func _setup_input_mappings() -> void:

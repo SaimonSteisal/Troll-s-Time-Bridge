@@ -1,24 +1,32 @@
 ```
-# Godot-specific ignores
-*.import
-*.remap
-.project
-.godot/
+# Godot specific ignores
+.addons/
+.import/
+bin/
+.autosave/
 
 # Build artifacts
-export_presets.cfg
+*.import
+*.remap
 
-# Dependencies
-addons/
-bin/
+# Temporary files
+*.tmp
+*.backup
 
-# Editor
+# Editor files
 .vscode/
 .idea/
-*.tmp
-*.bak
+*.swp
+*.swo
 
-# System
-.DS_Store
-Thumbs.db
+# Logs
+*.log
+
+# Compressed archives
+*.zip
+*.rar
+*.7z
+*.tar
+*.gz
+*.bz2
 ```

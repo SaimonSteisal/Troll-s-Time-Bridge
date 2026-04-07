@@ -36,6 +36,9 @@ func _ready() -> void:
 	_load_buff_resources()
 	_reset_modifiers()
 
+func _process(delta: float) -> void:
+	update_buffs(delta)
+
 func _load_buff_resources() -> void:
 	# Load predefined buff resources with safe loading
 	var resource_path: String = "res://Godot/Resources/goat_cheese.gd"
@@ -65,6 +68,11 @@ func _load_buff_resources() -> void:
 	strength_buff.duration = 10.0
 	strength_buff.potency = 2.0
 	buff_resources[BuffType.STRENGTH] = strength_buff
+	
+	# Free the temporary instances - we only need their data
+	speed_buff.queue_free()
+	time_slow_buff.queue_free()
+	strength_buff.queue_free()
 
 func _reset_modifiers() -> void:
 	base_speed_multiplier = 1.0
@@ -80,7 +88,7 @@ func add_buff(buff_type: BuffType, duration: float = -1.0, potency: float = -1.0
 	# Use provided values or defaults from resource
 	var final_duration = duration if duration > 0 else resource.duration
 	var final_potency = potency if potency > 0 else resource.potency
-	var description = resource.get_buff_description()
+	var description = resource.get_buff_description() if resource.has_method("get_buff_description") else "Unknown Buff"
 	
 	# Check if we already have this buff type active (refresh duration)
 	var existing_index = -1
@@ -101,6 +109,7 @@ func add_buff(buff_type: BuffType, duration: float = -1.0, potency: float = -1.0
 	
 	_recalculate_modifiers()
 	buff_added.emit(_buff_type_to_string(buff_type), final_duration)
+	EventBus.buff_added.emit(active_buffs[-1] if existing_index == -1 else active_buffs[existing_index])
 
 func remove_buff(buff_type: BuffType) -> void:
 	var index = -1
@@ -114,6 +123,7 @@ func remove_buff(buff_type: BuffType) -> void:
 		active_buffs.remove_at(index)
 		_recalculate_modifiers()
 		buff_removed.emit(_buff_type_to_string(removed_buff.buff_type))
+		EventBus.buff_expired.emit(_buff_type_to_string(removed_buff.buff_type))
 		if removed_buff.timer < removed_buff.duration:
 			buff_expired.emit(_buff_type_to_string(removed_buff.buff_type))
 	else:
@@ -133,7 +143,7 @@ func update_buffs(delta: float) -> void:
 func get_active_buff_count() -> int:
 	return active_buffs.size()
 
-func get_active_buff(buff_type: BuffType) -> BuffInstance:
+func get_active_buff(buff_type: BuffType) -> BuffInstance?:
 	for buff in active_buffs:
 		if buff.buff_type == buff_type:
 			return buff

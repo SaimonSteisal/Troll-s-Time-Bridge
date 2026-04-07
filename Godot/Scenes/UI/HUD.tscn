@@ -1,358 +1,161 @@
-[gd_scene format=3]
+[gd_scene load_steps=5 format=3 uid="UID://HUD"]
 
-[ext_resource type="Script" path="res://Godot/Scenes/UI/HUD.gd" id="1_hud"]
-[ext_resource type="PackedScene" path="res://Godot/Scenes/UI/VirtualJoystick.tscn" id="2_joystick"]
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_round_btn"]
-bg_color = Color(0.15, 0.15, 0.15, 0.8)
-corner_radius_top_left = 20
-corner_radius_top_right = 20
-corner_radius_bottom_right = 20
-corner_radius_bottom_left = 20
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.8, 0.8, 0.8, 0.5)
-shadow_color = Color(0, 0, 0, 0.4)
-shadow_size = 4
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_round_btn_hover"]
-bg_color = Color(0.25, 0.25, 0.25, 0.9)
-corner_radius_top_left = 20
-corner_radius_top_right = 20
-corner_radius_bottom_right = 20
-corner_radius_bottom_left = 20
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(1, 1, 1, 0.8)
-shadow_color = Color(0, 0, 0, 0.5)
-shadow_size = 6
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_round_btn_pressed"]
-bg_color = Color(0.05, 0.05, 0.05, 0.8)
-corner_radius_top_left = 20
-corner_radius_top_right = 20
-corner_radius_bottom_right = 20
-corner_radius_bottom_left = 20
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.5, 0.5, 0.5, 0.5)
-shadow_color = Color(0, 0, 0, 0.2)
-shadow_size = 2
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
-bg_color = Color(0, 0, 0, 0.6)
-corner_radius_top_left = 20
-corner_radius_top_right = 20
-corner_radius_bottom_right = 20
-corner_radius_bottom_left = 20
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.8, 0.8, 0.8, 0.3)
-shadow_color = Color(0, 0, 0, 0.4)
-shadow_size = 4
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_icon_bg"]
-bg_color = Color(0.06, 0.32, 0.21, 0.8)
-corner_radius_top_left = 100
-corner_radius_top_right = 100
-corner_radius_bottom_right = 100
-corner_radius_bottom_left = 100
-border_width_left = 3
-border_width_top = 3
-border_width_right = 3
-border_width_bottom = 3
-border_color = Color(0.2, 0.8, 0.4, 0.8)
-shadow_color = Color(0, 0, 0, 0.5)
-shadow_size = 6
+[ext_resource type="Script" path="res://Godot/Scripts/UI/HUDController.gd" id="1"]
 
 [node name="HUD" type="CanvasLayer"]
-script = ExtResource("1_hud")
+margin_left = 0
+margin_top = 0
+margin_right = 0
+margin_bottom = 0
+anchors_preset = 4
+layout_mode = 0
+script = ExtResource("1")
 
-[node name="Control" type="Control" parent="."]
-layout_mode = 3
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
+[node name="HungerBar" type="TextureProgressBar"]
+name = "HungerBar"
+anchors_preset = 0
+offset_left = 20
+offset_top = 20
+offset_right = 120
+offset_bottom = 50
+size_flags_horizontal = 1
+size_flags_vertical = 1
+texture_progress = SubResource("TextureProgressBar_1")
+texture_under = SubResource("TextureProgressBar_1")
 
-[node name="TopLeft" type="MarginContainer" parent="Control"]
-layout_mode = 1
-offset_right = 300.0
-offset_bottom = 100.0
-theme_override_constants/margin_left = 20
-theme_override_constants/margin_top = 20
+[node name="HungerLabel" type="Label"]
+name = "HungerLabel"
+anchors_preset = 0
+offset_left = 20
+offset_top = 20
+offset_right = 120
+offset_bottom = 50
+align = 2
+valign = 1
+text = "0% Hunger"
 
-[node name="HBoxContainer" type="HBoxContainer" parent="Control/TopLeft"]
-layout_mode = 2
+[node name="CheeseIcon" type="TextureRect"]
+name = "CheeseIcon"
+anchors_preset = 0
+offset_left = 20
+offset_top = 60
+offset_right = 60
+offset_bottom = 100
+stretch_mode = 2
 
-[node name="IconBg" type="Panel" parent="Control/TopLeft/HBoxContainer"]
-custom_minimum_size = Vector2(64, 64)
-layout_mode = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_icon_bg")
+[node name="CheeseLabel" type="Label"]
+name = "CheeseLabel"
+anchors_preset = 0
+offset_left = 70
+offset_top = 60
+offset_right = 120
+offset_bottom = 100
+align = 0
+valign = 1
+text = "0"
 
-[node name="IconLabel" type="Label" parent="Control/TopLeft/HBoxContainer/IconBg"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-theme_override_font_sizes/font_size = 32
-text = "👹"
-horizontal_alignment = 1
-vertical_alignment = 1
+[node name="GoatsIcon" type="TextureRect"]
+name = "GoatsIcon"
+anchors_preset = 0
+offset_left = 20
+offset_top = 110
+offset_right = 60
+offset_bottom = 150
+stretch_mode = 2
 
-[node name="VBoxContainer" type="VBoxContainer" parent="Control/TopLeft/HBoxContainer"]
-layout_mode = 2
-alignment = 1
+[node name="GoatsLabel" type="Label"]
+name = "GoatsLabel"
+anchors_preset = 0
+offset_left = 70
+offset_top = 110
+offset_right = 120
+offset_bottom = 150
+align = 0
+valign = 1
+text = "0"
 
-[node name="HPContainer" type="HBoxContainer" parent="Control/TopLeft/HBoxContainer/VBoxContainer"]
-layout_mode = 2
+[node name="HealthBar" type="TextureProgressBar"]
+name = "HealthBar"
+anchors_preset = 1
+offset_left = -120
+offset_top = 20
+offset_right = -20
+offset_bottom = 50
+size_flags_horizontal = 1
+size_flags_vertical = 1
+texture_progress = SubResource("TextureProgressBar_2")
+texture_under = SubResource("TextureProgressBar_2")
 
-[node name="Label" type="Label" parent="Control/TopLeft/HBoxContainer/VBoxContainer/HPContainer"]
-custom_minimum_size = Vector2(40, 0)
-layout_mode = 2
-theme_override_colors/font_color = Color(0.937, 0.267, 0.267, 1)
-text = "HP"
-
-[node name="HealthBar" type="ProgressBar" parent="Control/TopLeft/HBoxContainer/VBoxContainer/HPContainer"]
-custom_minimum_size = Vector2(150, 16)
-layout_mode = 2
-size_flags_vertical = 4
-theme_override_colors/font_color = Color(0, 0, 0, 0)
-value = 100.0
-show_percentage = false
-
-[node name="HPLabel" type="Label" parent="Control/TopLeft/HBoxContainer/VBoxContainer/HPContainer"]
-layout_mode = 2
+[node name="HealthLabel" type="Label"]
+name = "HealthLabel"
+anchors_preset = 1
+offset_left = -120
+offset_top = 20
+offset_right = -20
+offset_bottom = 50
+align = 2
+valign = 1
 text = "20/20"
 
-[node name="SizeContainer" type="HBoxContainer" parent="Control/TopLeft/HBoxContainer/VBoxContainer"]
-layout_mode = 2
+[node name="BuffContainer" type="VBoxContainer"]
+name = "BuffContainer"
+anchors_preset = 0
+offset_left = 200
+offset_top = 20
+offset_right = 180
+offset_bottom = 80
+size_flags_horizontal = 1
+size_flags_vertical = 1
 
-[node name="Label" type="Label" parent="Control/TopLeft/HBoxContainer/VBoxContainer/SizeContainer"]
-custom_minimum_size = Vector2(40, 0)
-layout_mode = 2
-theme_override_colors/font_color = Color(0.98, 0.8, 0.2, 1)
-text = "SIZE"
-
-[node name="SizeBar" type="ProgressBar" parent="Control/TopLeft/HBoxContainer/VBoxContainer/SizeContainer"]
-custom_minimum_size = Vector2(150, 8)
-layout_mode = 2
-size_flags_vertical = 4
-theme_override_colors/font_color = Color(0, 0, 0, 0)
-max_value = 3.0
-value = 1.0
-show_percentage = false
-
-[node name="TopRight" type="MarginContainer" parent="Control"]
-layout_mode = 1
-anchors_preset = 1
-anchor_left = 1.0
-anchor_right = 1.0
-offset_left = -250.0
-offset_bottom = 150.0
-grow_horizontal = 0
-theme_override_constants/margin_top = 20
-theme_override_constants/margin_right = 20
-
-[node name="VBoxContainer" type="VBoxContainer" parent="Control/TopRight"]
-layout_mode = 2
-
-[node name="EraPanel" type="Panel" parent="Control/TopRight/VBoxContainer"]
-custom_minimum_size = Vector2(200, 80)
-layout_mode = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
-
-[node name="VBoxContainer" type="VBoxContainer" parent="Control/TopRight/VBoxContainer/EraPanel"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-alignment = 1
-
-[node name="EraLabel" type="Label" parent="Control/TopRight/VBoxContainer/EraPanel/VBoxContainer"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.2, 0.8, 0.4, 1)
-theme_override_font_sizes/font_size = 20
-text = "Medieval"
-horizontal_alignment = 2
-
-[node name="StageLabel" type="Label" parent="Control/TopRight/VBoxContainer/EraPanel/VBoxContainer"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.6, 0.6, 0.6, 1)
-text = "CH 1 • LVL 1"
-horizontal_alignment = 2
-
-[node name="GoatsPanel" type="Panel" parent="Control/TopRight/VBoxContainer"]
-custom_minimum_size = Vector2(100, 40)
-layout_mode = 2
-size_flags_horizontal = 8
-theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
-
-[node name="HBoxContainer" type="HBoxContainer" parent="Control/TopRight/VBoxContainer/GoatsPanel"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-alignment = 1
-
-[node name="Icon" type="Label" parent="Control/TopRight/VBoxContainer/GoatsPanel/HBoxContainer"]
-layout_mode = 2
-theme_override_font_sizes/font_size = 24
-text = "🐐"
-
-[node name="GoatLabel" type="Label" parent="Control/TopRight/VBoxContainer/GoatsPanel/HBoxContainer"]
-layout_mode = 2
-theme_override_font_sizes/font_size = 24
-text = "0"
-
-[node name="CheesePanel" type="Panel" parent="Control/TopRight/VBoxContainer"]
-custom_minimum_size = Vector2(100, 40)
-layout_mode = 2
-size_flags_horizontal = 8
-theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
-
-[node name="HBoxContainer" type="HBoxContainer" parent="Control/TopRight/VBoxContainer/CheesePanel"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-alignment = 1
-
-[node name="Icon" type="Label" parent="Control/TopRight/VBoxContainer/CheesePanel/HBoxContainer"]
-layout_mode = 2
-theme_override_font_sizes/font_size = 24
-text = "🧀"
-
-[node name="CheeseLabel" type="Label" parent="Control/TopRight/VBoxContainer/CheesePanel/HBoxContainer"]
-layout_mode = 2
-theme_override_font_sizes/font_size = 24
-text = "0"
-
-[node name="PauseButton" type="Button" parent="Control"]
-layout_mode = 1
-anchors_preset = 1
-anchor_left = 1.0
-anchor_right = 1.0
-offset_left = -70.0
-offset_top = 160.0
-offset_right = -20.0
-offset_bottom = 210.0
-grow_horizontal = 0
-theme_override_styles/normal = SubResource("StyleBoxFlat_round_btn")
-theme_override_styles/hover = SubResource("StyleBoxFlat_round_btn_hover")
-theme_override_styles/pressed = SubResource("StyleBoxFlat_round_btn_pressed")
-theme_override_styles/focus = SubResource("StyleBoxFlat_round_btn")
-theme_override_font_sizes/font_size = 24
-text = "⏸️"
-
-[node name="CenterContainer" type="CenterContainer" parent="Control"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-
-[node name="MessageLabel" type="Label" parent="Control/CenterContainer"]
+[node name="BuffIconTemplate" type="TextureRect"]
+name = "BuffIconTemplate"
+anchors_preset = 0
+offset_left = 0
+offset_top = 0
+offset_right = 40
+offset_bottom = 40
 visible = false
-layout_mode = 2
-theme_override_font_sizes/font_size = 32
-text = "Message"
+stretch_mode = 2
 
-[node name="AbilitiesContainer" type="HBoxContainer" parent="Control"]
-layout_mode = 1
-anchors_preset = 7
-anchor_left = 0.5
-anchor_top = 1.0
-anchor_right = 0.5
-anchor_bottom = 1.0
-offset_left = -150.0
-offset_top = -120.0
-offset_right = 150.0
-offset_bottom = -40.0
-grow_horizontal = 2
-grow_vertical = 0
-theme_override_constants/separation = 40
-alignment = 1
+[node name="BuffLabelTemplate" type="Label"]
+name = "BuffLabelTemplate"
+anchors_preset = 0
+offset_left = 50
+offset_top = 0
+offset_right = 150
+offset_bottom = 25
+visible = false
+align = 0
+valign = 1
 
-[node name="ShrinkButton" type="Button" parent="Control/AbilitiesContainer"]
-custom_minimum_size = Vector2(80, 80)
-layout_mode = 2
-theme_override_styles/normal = SubResource("StyleBoxFlat_round_btn")
-theme_override_styles/hover = SubResource("StyleBoxFlat_round_btn_hover")
-theme_override_styles/pressed = SubResource("StyleBoxFlat_round_btn_pressed")
-theme_override_styles/focus = SubResource("StyleBoxFlat_round_btn")
-theme_override_font_sizes/font_size = 32
-text = "🔽"
-
-[node name="GrowButton" type="Button" parent="Control/AbilitiesContainer"]
-custom_minimum_size = Vector2(80, 80)
-layout_mode = 2
-theme_override_styles/normal = SubResource("StyleBoxFlat_round_btn")
-theme_override_styles/hover = SubResource("StyleBoxFlat_round_btn_hover")
-theme_override_styles/pressed = SubResource("StyleBoxFlat_round_btn_pressed")
-theme_override_styles/focus = SubResource("StyleBoxFlat_round_btn")
-theme_override_font_sizes/font_size = 32
-text = "🔼"
-
-[node name="CostLabel" type="Label" parent="Control/AbilitiesContainer/GrowButton"]
-layout_mode = 1
-anchors_preset = 7
-anchor_left = 0.5
-anchor_top = 1.0
-anchor_right = 0.5
-anchor_bottom = 1.0
-offset_left = -20.0
-offset_top = -20.0
-offset_right = 20.0
-offset_bottom = 3.0
-grow_horizontal = 2
-grow_vertical = 0
-theme_override_colors/font_color = Color(1, 0.8, 0.2, 1)
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_constants/outline_size = 4
-text = "1 🧀"
-horizontal_alignment = 1
-
-[node name="VirtualJoystickLeft" parent="Control" instance=ExtResource("2_joystick")]
-layout_mode = 1
-anchors_preset = 2
-anchor_top = 1.0
-anchor_right = 0.0
-offset_left = 40.0
-offset_top = -200.0
-offset_right = 240.0
-offset_bottom = 0.0
-grow_horizontal = 1
-action_prefix = "move_"
-
-[node name="VirtualJoystickRight" parent="Control" instance=ExtResource("2_joystick")]
-layout_mode = 1
+[node name="BridgeProgressBar" type="TextureProgressBar"]
+name = "BridgeProgressBar"
 anchors_preset = 3
-anchor_left = 1.0
-anchor_top = 1.0
-offset_left = -240.0
-offset_top = -200.0
-offset_right = -40.0
-offset_bottom = 0.0
-grow_horizontal = 0
-action_prefix = "aim_"
+offset_left = -100
+offset_top = -30
+offset_right = -20
+offset_bottom = -10
+size_flags_horizontal = 1
+size_flags_vertical = 1
+texture_progress = SubResource("TextureProgressBar_3")
+texture_under = SubResource("TextureProgressBar_3")
+
+[node name="BridgeLabel" type="Label"]
+name = "BridgeLabel"
+anchors_preset = 3
+offset_left = -120
+offset_top = -30
+offset_right = 0
+offset_bottom = -10
+align = 2
+valign = 1
+text = "0%"
+
+[sub_resource type="Texture" id="TextureProgressBar_1"]
+path = "res://Godot/Resources/UI/Textures/hunger_bar_fill.png"
+
+[sub_resource type="Texture" id="TextureProgressBar_2"]
+path = "res://Godot/Resources/UI/Textures/health_bar_fill.png"
+
+[sub_resource type="Texture" id="TextureProgressBar_3"]
+path = "res://Godot/Resources/UI/Textures/bridge_bar_fill.png"

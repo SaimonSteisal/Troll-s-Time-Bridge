@@ -6,10 +6,10 @@ extends Node2D
 
 var level_generator
 
-func _ready():
+func _ready() -> void:
 	GameManager.level_completed.connect(_on_level_completed)
 	
-	level_generator = preload("res://Godot/Scripts/LevelGenerator.gd").new()
+	level_generator = load("res://Godot/Scripts/LevelGenerator.gd").new()
 	add_child(level_generator)
 	level_generator.tile_map = tile_map
 	level_generator.entities_container = entities_container
@@ -21,5 +21,5 @@ func _ready():
 	else:
 		level_generator.generate_level(false)
 
-func _on_level_completed():
+func _on_level_completed() -> void:
 	level_generator.generate_level(false)

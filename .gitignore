@@ -1,32 +1,22 @@
 ```
-# Godot specific ignores
-.addons/
-.import/
-bin/
-.autosave/
-
 # Build artifacts
+*.csproj.user
+*.userprefs
+*.sln.docstates
+*.user
+
+# Godot specific
+.godot/
+.export/
 *.import
-*.remap
+*.tscn~
+*.tres~
+*.scn~
 
-# Temporary files
-*.tmp
-*.backup
-
-# Editor files
-.vscode/
-.idea/
-*.swp
-*.swo
+# Dependencies
+addons/
+temp/
 
 # Logs
 *.log
-
-# Compressed archives
-*.zip
-*.rar
-*.7z
-*.tar
-*.gz
-*.bz2
 ```

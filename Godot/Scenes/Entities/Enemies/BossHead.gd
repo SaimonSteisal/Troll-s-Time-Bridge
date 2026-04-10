@@ -2,7 +2,7 @@
 # Boss Head enemy for side-scrolling 2D platformer
 # Large boss that shoots fireballs
 
-extends Enemy
+extends "res://Godot/Scenes/Entities/Enemies/Enemy.gd"
 class_name BossHead
 
 @export var fireball_scene: PackedScene = preload("res://Godot/Scenes/Entities/Projectiles/Fireball.tscn")

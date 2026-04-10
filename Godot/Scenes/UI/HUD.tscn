@@ -1,161 +1,117 @@
-[gd_scene load_steps=5 format=3 uid="UID://HUD"]
+[gd_scene load_steps=2 format=3 uid="UID://HUD"]
 
-[ext_resource type="Script" path="res://Godot/Scripts/UI/HUDController.gd" id="1"]
+[ext_resource type="Script" path="res://Godot/Scripts/UI/HUDController.gd" id="1_hud"]
 
 [node name="HUD" type="CanvasLayer"]
-margin_left = 0
-margin_top = 0
-margin_right = 0
-margin_bottom = 0
-anchors_preset = 4
-layout_mode = 0
-script = ExtResource("1")
+script = ExtResource("1_hud")
 
-[node name="HungerBar" type="TextureProgressBar"]
-name = "HungerBar"
-anchors_preset = 0
-offset_left = 20
-offset_top = 20
-offset_right = 120
-offset_bottom = 50
-size_flags_horizontal = 1
-size_flags_vertical = 1
-texture_progress = SubResource("TextureProgressBar_1")
-texture_under = SubResource("TextureProgressBar_1")
+[node name="HungerBar" type="TextureProgressBar" parent="."]
+offset_left = 20.0
+offset_top = 20.0
+offset_right = 220.0
+offset_bottom = 44.0
+max_value = 100.0
+value = 0.0
 
-[node name="HungerLabel" type="Label"]
-name = "HungerLabel"
-anchors_preset = 0
-offset_left = 20
-offset_top = 20
-offset_right = 120
-offset_bottom = 50
-align = 2
-valign = 1
+[node name="HungerLabel" type="Label" parent="."]
+offset_left = 24.0
+offset_top = 20.0
+offset_right = 216.0
+offset_bottom = 44.0
 text = "0% Hunger"
+horizontal_alignment = 1
+vertical_alignment = 1
 
-[node name="CheeseIcon" type="TextureRect"]
-name = "CheeseIcon"
-anchors_preset = 0
-offset_left = 20
-offset_top = 60
-offset_right = 60
-offset_bottom = 100
+[node name="CheeseIcon" type="TextureRect" parent="."]
+offset_left = 20.0
+offset_top = 60.0
+offset_right = 60.0
+offset_bottom = 100.0
 stretch_mode = 2
 
-[node name="CheeseLabel" type="Label"]
-name = "CheeseLabel"
-anchors_preset = 0
-offset_left = 70
-offset_top = 60
-offset_right = 120
-offset_bottom = 100
-align = 0
-valign = 1
+[node name="CheeseLabel" type="Label" parent="."]
+offset_left = 70.0
+offset_top = 60.0
+offset_right = 170.0
+offset_bottom = 100.0
 text = "0"
+vertical_alignment = 1
 
-[node name="GoatsIcon" type="TextureRect"]
-name = "GoatsIcon"
-anchors_preset = 0
-offset_left = 20
-offset_top = 110
-offset_right = 60
-offset_bottom = 150
+[node name="GoatsIcon" type="TextureRect" parent="."]
+offset_left = 20.0
+offset_top = 110.0
+offset_right = 60.0
+offset_bottom = 150.0
 stretch_mode = 2
 
-[node name="GoatsLabel" type="Label"]
-name = "GoatsLabel"
-anchors_preset = 0
-offset_left = 70
-offset_top = 110
-offset_right = 120
-offset_bottom = 150
-align = 0
-valign = 1
+[node name="GoatsLabel" type="Label" parent="."]
+offset_left = 70.0
+offset_top = 110.0
+offset_right = 170.0
+offset_bottom = 150.0
 text = "0"
+vertical_alignment = 1
 
-[node name="HealthBar" type="TextureProgressBar"]
-name = "HealthBar"
-anchors_preset = 1
-offset_left = -120
-offset_top = 20
-offset_right = -20
-offset_bottom = 50
-size_flags_horizontal = 1
-size_flags_vertical = 1
-texture_progress = SubResource("TextureProgressBar_2")
-texture_under = SubResource("TextureProgressBar_2")
+[node name="HealthBar" type="TextureProgressBar" parent="."]
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -220.0
+offset_top = 20.0
+offset_right = -20.0
+offset_bottom = 44.0
+max_value = 100.0
+value = 100.0
 
-[node name="HealthLabel" type="Label"]
-name = "HealthLabel"
-anchors_preset = 1
-offset_left = -120
-offset_top = 20
-offset_right = -20
-offset_bottom = 50
-align = 2
-valign = 1
+[node name="HealthLabel" type="Label" parent="."]
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -220.0
+offset_top = 20.0
+offset_right = -20.0
+offset_bottom = 44.0
 text = "20/20"
+horizontal_alignment = 1
+vertical_alignment = 1
 
-[node name="BuffContainer" type="VBoxContainer"]
-name = "BuffContainer"
-anchors_preset = 0
-offset_left = 200
-offset_top = 20
-offset_right = 180
-offset_bottom = 80
-size_flags_horizontal = 1
-size_flags_vertical = 1
+[node name="BuffContainer" type="VBoxContainer" parent="."]
+offset_left = 240.0
+offset_top = 20.0
+offset_right = 420.0
+offset_bottom = 200.0
 
-[node name="BuffIconTemplate" type="TextureRect"]
-name = "BuffIconTemplate"
-anchors_preset = 0
-offset_left = 0
-offset_top = 0
-offset_right = 40
-offset_bottom = 40
+[node name="BuffIconTemplate" type="TextureRect" parent="."]
+custom_minimum_size = Vector2(40, 40)
 visible = false
 stretch_mode = 2
 
-[node name="BuffLabelTemplate" type="Label"]
-name = "BuffLabelTemplate"
-anchors_preset = 0
-offset_left = 50
-offset_top = 0
-offset_right = 150
-offset_bottom = 25
+[node name="BuffLabelTemplate" type="Label" parent="."]
+offset_left = 50.0
+offset_right = 150.0
+offset_bottom = 25.0
 visible = false
-align = 0
-valign = 1
+vertical_alignment = 1
 
-[node name="BridgeProgressBar" type="TextureProgressBar"]
-name = "BridgeProgressBar"
-anchors_preset = 3
-offset_left = -100
-offset_top = -30
-offset_right = -20
-offset_bottom = -10
-size_flags_horizontal = 1
-size_flags_vertical = 1
-texture_progress = SubResource("TextureProgressBar_3")
-texture_under = SubResource("TextureProgressBar_3")
+[node name="BridgeProgressBar" type="TextureProgressBar" parent="."]
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -220.0
+offset_top = -30.0
+offset_right = -20.0
+offset_bottom = -10.0
+max_value = 100.0
+value = 0.0
 
-[node name="BridgeLabel" type="Label"]
-name = "BridgeLabel"
-anchors_preset = 3
-offset_left = -120
-offset_top = -30
-offset_right = 0
-offset_bottom = -10
-align = 2
-valign = 1
+[node name="BridgeLabel" type="Label" parent="."]
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -220.0
+offset_top = -30.0
+offset_right = -20.0
+offset_bottom = -10.0
 text = "0%"
-
-[sub_resource type="Texture" id="TextureProgressBar_1"]
-path = "res://Godot/Resources/UI/Textures/hunger_bar_fill.png"
-
-[sub_resource type="Texture" id="TextureProgressBar_2"]
-path = "res://Godot/Resources/UI/Textures/health_bar_fill.png"
-
-[sub_resource type="Texture" id="TextureProgressBar_3"]
-path = "res://Godot/Resources/UI/Textures/bridge_bar_fill.png"
+horizontal_alignment = 1
+vertical_alignment = 1

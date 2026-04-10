@@ -1,12 +1,13 @@
-[gd_scene load_steps=4 format=3 uid="UID://TestBridge"]
+[gd_scene load_steps=3 format=3 uid="UID://TestBridge"]
 
-[ext_resource type="PackedScene" path="res://Godot/Scenes/LevelGenerator/BridgeSegment.tscn" id="1"]
+[ext_resource type="Script" path="res://Godot/Scripts/bridge_generator.gd" id="1_bg"]
+[ext_resource type="PackedScene" path="res://Godot/Scenes/LevelGenerator/BridgeSegment.tscn" id="2_seg"]
 
 [node name="TestBridge" type="Node2D"]
 
-[node name="BridgeGenerator" type="Node2D"]
-script = preload("res://Godot/Scripts/bridge_generator.gd")
-bridge_segment_scene = ExtResource("1")
+[node name="BridgeGenerator" type="Node2D" parent="."]
+script = ExtResource("1_bg")
+bridge_segment_scene = ExtResource("2_seg")
 segment_length = 150
 segment_count = 8
 max_height_variance = 80

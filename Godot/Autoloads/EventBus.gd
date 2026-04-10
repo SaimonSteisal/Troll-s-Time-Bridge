@@ -18,7 +18,7 @@ signal era_changed(new_era_name: String)
 signal level_generated(seed: int)
 
 # --- Сигналы Баффов и Статусов ---
-signal buff_added(buff_instance: BuffInstance)
+signal buff_added(buff_instance: Variant)
 signal buff_expired(buff_name: String)
 signal status_effect_applied(effect_name: String)
 

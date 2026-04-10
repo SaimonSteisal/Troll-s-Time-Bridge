@@ -60,8 +60,6 @@ var generated_platforms: Array[Dictionary] = []
 var level_length: float = 0.0
 
 # Tile constants
-const LAYER_GROUND: int = 0
-const LAYER_WALLS: int = 1
 const TILE_SIZE: int = 32
 
 func _ready() -> void:
@@ -171,9 +169,19 @@ func _create_platform(start_x: float, width: float, y_pos: float, _is_solid: boo
 
 	for x in range(start_tile, end_tile + 1):
 		if tile_map:
-			tile_map.set_cell(LAYER_GROUND, Vector2i(x, y_tile), 0, Vector2i(0, 0))
+			tile_map.set_cell(
+				Vector2i(x, y_tile),
+				TileMapConfig.GROUND_SOURCE_ID,
+				TileMapConfig.GROUND_TOP_ATLAS_COORDS,
+				TileMapConfig.DEFAULT_ALTERNATIVE_TILE
+			)
 			for wy in range(1, 4):
-				tile_map.set_cell(LAYER_GROUND, Vector2i(x, y_tile + wy), 0, Vector2i(1, 0))
+				tile_map.set_cell(
+					Vector2i(x, y_tile + wy),
+					TileMapConfig.GROUND_SOURCE_ID,
+					TileMapConfig.GROUND_FILL_ATLAS_COORDS,
+					TileMapConfig.DEFAULT_ALTERNATIVE_TILE
+				)
 
 func _spawn_bridge(start_x: float, end_x: float, start_y: float, end_y: float) -> void:
 	var bridge_mid_x: float = (start_x + end_x) / 2.0

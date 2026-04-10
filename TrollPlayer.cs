@@ -3,110 +3,115 @@ using System;
 
 /// <summary>
 /// Основной контроллер Тролля для сайд-скроллера.
-/// Реализует базовую машину состояний (State Machine) и физику движения.
+/// Реализует базовую машину состояний и физику движения.
 /// </summary>
 public partial class TrollPlayer : CharacterBody2D
 {
-    /// <summary>
-    /// Возможные состояния игрока.
-    /// Используется для контроля анимаций и логики.
-    /// </summary>
-    public enum PlayerState { Idle, Run, Jump, Fall, Attack }
+    private static readonly StringName MoveLeftAction = new("move_left");
+    private static readonly StringName MoveRightAction = new("move_right");
+    private static readonly StringName JumpAction = new("jump");
 
     [Export] public float Speed { get; set; } = 350.0f;
     [Export] public float JumpForce { get; set; } = -500.0f;
+    [Export] public int MaxHealth { get; set; } = 100;
+    [Export] public Camera2D? FollowCamera { get; set; }
+    [Export] public float CameraYOffset { get; set; } = 0.0f;
+    [Export] public float CameraMinY { get; set; } = -200.0f;
+    [Export] public float CameraMaxY { get; set; } = 800.0f;
 
     private PlayerState _currentState = PlayerState.Idle;
     private readonly float _gravity;
-
-    // Ссылка на Animator (опционально, если используется)
-    private AnimationPlayer? _animationPlayer;
+    private int _currentHealth;
 
     public TrollPlayer()
     {
-        // Получаем гравитацию из настроек проекта один раз при создании
         _gravity = ProjectSettings.GetSetting("physics/2d/default_gravity").AsSingle();
     }
 
     public override void _Ready()
     {
-        // Попытка найти AnimationPlayer, если он есть на сцене
-        _animationPlayer = GetNodeOrNull<AnimationPlayer>("AnimationPlayer");
+        _currentHealth = MaxHealth;
+        EventBus.EmitPlayerHealthChanged(_currentHealth, MaxHealth);
     }
 
     public override void _PhysicsProcess(double delta)
     {
         Vector2 velocity = Velocity;
 
-        // 1. Обработка гравитации
         if (!IsOnFloor())
         {
             velocity.Y += _gravity * (float)delta;
-            // Определяем состояние в воздухе: прыжок (вверх) или падение (вниз)
-            _currentState = velocity.Y > 0 ? PlayerState.Fall : PlayerState.Jump;
+            _currentState = velocity.Y > 0.0f ? PlayerState.Fall : PlayerState.Jump;
         }
 
-        // 2. Ввод и движение по оси X
-        float direction = Input.GetAxis("move_left", "move_right");
-        
-        if (direction != 0)
+        float direction = Input.GetAxis(MoveLeftAction, MoveRightAction);
+        if (direction != 0.0f)
         {
             velocity.X = direction * Speed;
         }
         else
         {
-            // Плавная остановка, если нет ввода
-            velocity.X = Mathf.MoveToward(velocity.X, 0, Speed);
+            velocity.X = Mathf.MoveToward(velocity.X, 0.0f, Speed);
         }
 
-        // 3. Прыжок (только если на земле)
-        if (Input.IsActionJustPressed("jump") && IsOnFloor())
+        if (Input.IsActionJustPressed(JumpAction) && IsOnFloor())
         {
             velocity.Y = JumpForce;
             _currentState = PlayerState.Jump;
+            EventBus.EmitSfxJump();
         }
 
-        // Обновляем состояние для наземного движения (если не в воздухе)
         if (IsOnFloor())
         {
-            UpdateGroundState(direction);
+            _currentState = Mathf.Abs(direction) > 0.1f ? PlayerState.Run : PlayerState.Idle;
         }
 
         Velocity = velocity;
         MoveAndSlide();
+        UpdateCameraFollow();
     }
 
-    /// <summary>
-    /// Обновляет состояние игрока при движении по земле.
-    /// </summary>
-    /// <param name="direction">Направление ввода (-1, 0, 1)</param>
-    private void UpdateGroundState(float direction)
-    {
-        if (Mathf.Abs(direction) > 0.1f)
-            _currentState = PlayerState.Run;
-        else
-            _currentState = PlayerState.Idle;
-    }
-
-    /// <summary>
-    /// Пример получения урона с уведомлением через EventBus.
-    /// </summary>
-    /// <param name="amount">Количество урона</param>
     public void TakeDamage(int amount)
     {
-        // Здесь должна быть логика вычитания HP из переменной состояния
-        int currentHealth = 50; // Заглушка для примера
-        int maxHealth = 100;    // Заглушка для примера
-        
-        // Уведомляем слушателей об изменении здоровья
-        EventBus.EmitPlayerHealthChanged(currentHealth, maxHealth);
-        
-        GD.Print($"[TrollPlayer] Took {amount} damage. Current HP: {currentHealth}/{maxHealth}");
+        _currentHealth = Mathf.Max(0, _currentHealth - amount);
+        EventBus.EmitPlayerHealthChanged(_currentHealth, MaxHealth);
+        EventBus.EmitSfxHit();
+
+        if (_currentHealth == 0)
+        {
+            EventBus.EmitPlayerDied();
+        }
     }
 
-    /// <summary>
-    /// Возвращает текущее состояние игрока.
-    /// Полезно для внешних систем (аниматор, UI).
-    /// </summary>
-    public PlayerState GetCurrentState() => _currentState;
+    public PlayerState GetCurrentState()
+    {
+        return _currentState;
+    }
+
+    public void NotifyCollectSfx()
+    {
+        EventBus.EmitSfxCollect();
+    }
+
+    public void RespawnAt(Vector2 worldPosition)
+    {
+        GlobalPosition = worldPosition;
+        Velocity = Vector2.Zero;
+        _currentHealth = MaxHealth;
+        _currentState = PlayerState.Idle;
+        EventBus.EmitPlayerHealthChanged(_currentHealth, MaxHealth);
+    }
+
+    private void UpdateCameraFollow()
+    {
+        if (FollowCamera == null)
+        {
+            return;
+        }
+
+        Vector2 cameraPosition = FollowCamera.GlobalPosition;
+        cameraPosition.X = GlobalPosition.X;
+        cameraPosition.Y = Mathf.Clamp(GlobalPosition.Y + CameraYOffset, CameraMinY, CameraMaxY);
+        FollowCamera.GlobalPosition = cameraPosition;
+    }
 }

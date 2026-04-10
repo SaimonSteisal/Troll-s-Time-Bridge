@@ -4,141 +4,182 @@ using System.Collections.Generic;
 
 /// <summary>
 /// Менеджер чанков для процедурной генерации мира.
-/// Использует 9-слойную систему генерации и пул объектов для оптимизации памяти.
+/// Использует пул одномерных массивов для оптимизации памяти.
 /// </summary>
 public partial class ChunkManager : Node2D
 {
-    // Константы чанка
     private const int ChunkWidth = 16;
     private const int ChunkHeight = 16;
-    
-    // Пул одномерных массивов для высокой производительности (вместо многомерных)
-    private readonly List<int[]> _gridPool = new();
     private const int PoolSize = 10;
+    private const int MinBridgeY = 4;
+    private const int MaxBridgeY = ChunkHeight - 3;
+    private static readonly StringName DamageCustomDataKey = new("damage");
+
+    private readonly List<int[]> _gridPool = new();
+    private EraType _currentEra = EraType.Ancient;
+    private int _lastBridgeY = ChunkHeight / 2;
 
     [Export] public TileMapLayer? GroundLayer { get; set; }
-    [Export] public Node2D PlayerReference { get; set; } = null!;
+    [Export] public Node2D? PlayerReference { get; set; }
 
     public override void _Ready()
     {
         InitializeGridPool();
-        
-        // Подписываемся на статический C# EventBus (никаких GetNode!)
-        EventBus.OnEraChanged += OnEraChanged;
-        
-        GD.Print("[ChunkManager] Initialized with 9-layer generation system");
+
+        if (EventBus.Instance != null)
+        {
+            EventBus.Instance.EraChanged += OnEraChanged;
+        }
+
+        GD.Print("[ChunkManager] Initialized");
     }
 
     public override void _ExitTree()
     {
-        // Отписываемся при удалении узла, чтобы избежать утечек памяти
-        EventBus.OnEraChanged -= OnEraChanged;
+        if (EventBus.Instance != null)
+        {
+            EventBus.Instance.EraChanged -= OnEraChanged;
+        }
     }
 
-    /// <summary>
-    /// Инициализирует пул массивов для переиспользования памяти.
-    /// </summary>
     private void InitializeGridPool()
     {
         for (int i = 0; i < PoolSize; i++)
         {
             _gridPool.Add(new int[ChunkWidth * ChunkHeight]);
         }
-        GD.Print($"[ChunkManager] Grid pool initialized with {PoolSize} arrays");
     }
 
-    /// <summary>
-    /// Выделяет массив из пула или создает новый, если пул пуст.
-    /// </summary>
     private int[] RentGridFromPool()
     {
-        if (_gridPool.Count > 0)
+        int count = _gridPool.Count;
+        if (count > 0)
         {
-            var grid = _gridPool[0];
-            _gridPool.RemoveAt(0);
+            int last = count - 1;
+            int[] grid = _gridPool[last];
+            _gridPool.RemoveAt(last);
             return grid;
         }
-        // Создаем новый одномерный массив (быстрее чем многомерный)
+
         return new int[ChunkWidth * ChunkHeight];
     }
 
-    /// <summary>
-    /// Возвращает массив обратно в пул после использования.
-    /// </summary>
     private void ReturnGridToPool(int[] grid)
     {
-        // Очищаем массив перед возвратом
         Array.Clear(grid, 0, grid.Length);
-        
-        if (_gridPool.Count < PoolSize * 2) // Расширяемый лимит
+        if (_gridPool.Count < PoolSize * 2)
         {
             _gridPool.Add(grid);
         }
     }
 
-    /// <summary>
-    /// Обработчик смены эпохи через EventBus.
-    /// </summary>
     private void OnEraChanged(string eraName)
     {
-        GD.Print($"[ChunkManager] Era changed to: {eraName}. Regenerating terrain...");
-        // Здесь будет логика пересчета тайлов под новую эпоху
-    }
-
-    /// <summary>
-    /// Генерирует данные чанка (вычисление в памяти).
-    /// </summary>
-    public int[] GenerateChunkData(int chunkX, int chunkY)
-    {
-        int[] data = RentGridFromPool();
-        
-        // Пример простой генерации (заглушка для алгоритма)
-        for (int i = 0; i < data.Length; i++)
+        if (Enum.TryParse(eraName, true, out EraType parsed))
         {
-            // Здесь будет вызов 9-слойного алгоритма шума Перлина/Вороного
-            data[i] = 0; 
+            _currentEra = parsed;
         }
 
-        return data;
+        GD.Print($"[ChunkManager] Era changed to: {_currentEra}");
     }
 
-    /// <summary>
-    /// Отрисовывает данные чанка на сцене через TileMapLayer.
-    /// Использует прямой доступ к массивам для максимальной скорости.
-    /// </summary>
-    public void RenderChunk(int chunkX, int chunkY, int[] chunkData)
+    public ChunkData GenerateChunkData(int chunkX, int chunkY)
+    {
+        int[] data = RentGridFromPool();
+
+        for (int i = 0; i < data.Length; i++)
+        {
+            data[i] = TileMapConfig.EmptyCode;
+        }
+
+        GenerateContinuousBridge(chunkX, data);
+
+        return new ChunkData(chunkX, chunkY, _currentEra, data);
+    }
+
+    public void RenderChunk(in ChunkData chunk)
     {
         if (GroundLayer == null)
         {
             GD.PrintErr("[ChunkManager] GroundLayer is not assigned!");
-            ReturnGridToPool(chunkData);
+            ReturnGridToPool(chunk.Tiles);
             return;
         }
 
-        // Блокируем обновления во время массовой отрисовки
-        GroundLayer.CallDeferred("set", "tile_set", GroundLayer.TileSet);
+        int offsetX = chunk.ChunkX * ChunkWidth;
+        int offsetY = chunk.ChunkY * ChunkHeight;
+        int[] chunkData = chunk.Tiles;
 
-        int offsetX = chunkX * ChunkWidth;
-        int offsetY = chunkY * ChunkHeight;
-
-        // Проход по одномерному массиву с расчетом координат
         for (int i = 0; i < chunkData.Length; i++)
         {
+            int tileId = chunkData[i];
+            if (tileId == TileMapConfig.EmptyCode)
+            {
+                continue;
+            }
+
             int x = i % ChunkWidth;
             int y = i / ChunkWidth;
-            
-            int tileId = chunkData[i];
-            
-            if (tileId != 0)
+            if (TileMapConfig.TryResolveTile(tileId, out int sourceId, out Vector2I atlasCoords))
             {
-                // Устанавливаем тайл напрямую
-                GroundLayer.SetCell(new Vector2I(offsetX + x, offsetY + y), 0, new Vector2I(tileId, 0));
+                GroundLayer.SetCell(new Vector2I(offsetX + x, offsetY + y), sourceId, atlasCoords);
             }
         }
 
-        // Возвращаем массив в пул после отрисовки
         ReturnGridToPool(chunkData);
-        
-        GD.Print($"[ChunkManager] Rendered chunk ({chunkX}, {chunkY})");
+    }
+
+    /// <summary>
+    /// Reads tile custom-data damage from the player's foot/world position.
+    /// Uses Godot 4.3 TileMapLayer.GetCellTileData API (not deprecated TileMap methods).
+    /// </summary>
+    public int GetDamageAtWorldPosition(Vector2 worldPosition)
+    {
+        if (GroundLayer == null)
+        {
+            return 0;
+        }
+
+        Vector2 localPosition = GroundLayer.ToLocal(worldPosition);
+        Vector2I cellPosition = GroundLayer.LocalToMap(localPosition);
+        TileData? tileData = GroundLayer.GetCellTileData(cellPosition);
+
+        if (tileData == null)
+        {
+            return 0;
+        }
+
+        Variant damageValue = tileData.GetCustomData(DamageCustomDataKey);
+        return damageValue.VariantType switch
+        {
+            Variant.Type.Int => (int)damageValue,
+            Variant.Type.Float => Mathf.RoundToInt((float)damageValue),
+            _ => 0
+        };
+    }
+
+    /// <summary>
+    /// Guarantees a reachable path through every generated chunk.
+    /// Uses a bounded step from previous chunk to avoid impossible gaps/heights.
+    /// </summary>
+    private void GenerateContinuousBridge(int chunkX, int[] data)
+    {
+        int stepSelector = Mathf.Abs(chunkX) % 3;
+        int verticalStep = stepSelector - 1; // -1, 0, +1
+        int bridgeY = Mathf.Clamp(_lastBridgeY + verticalStep, MinBridgeY, MaxBridgeY);
+        _lastBridgeY = bridgeY;
+
+        int rowOffset = bridgeY * ChunkWidth;
+        for (int x = 0; x < ChunkWidth; x++)
+        {
+            data[rowOffset + x] = TileMapConfig.BridgeCode;
+        }
+
+        // Optional occasional single-tile hazard above the path (never blocks the bridge).
+        if ((chunkX & 3) == 0 && bridgeY - 1 >= 0)
+        {
+            int hazardX = ChunkWidth / 2;
+            data[(bridgeY - 1) * ChunkWidth + hazardX] = TileMapConfig.HazardCode;
+        }
     }
 }

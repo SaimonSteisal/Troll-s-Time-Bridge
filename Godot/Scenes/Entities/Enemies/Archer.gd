@@ -2,7 +2,7 @@
 # Archer enemy for side-scrolling 2D platformer
 # Ranged enemy that kites the player
 
-extends Enemy
+extends "res://Godot/Scenes/Entities/Enemies/Enemy.gd"
 class_name Archer
 
 @export var projectile_scene: PackedScene
@@ -47,12 +47,14 @@ func _behavior(delta: float, dist: float) -> void:
 func _attack(delta: float) -> void:
 	if current_shoot_cooldown <= 0 and projectile_scene:
 		current_shoot_cooldown = shoot_cooldown
-		var proj = projectile_scene.instantiate() as Projectile
+		var proj: Node2D = projectile_scene.instantiate() as Node2D
 		if proj:
 			proj.global_position = global_position
 			# Calculate direction with arc for side-scroller
-			var target_dir = (target.global_position - global_position).normalized()
+			var target_dir: Vector2 = (target.global_position - global_position).normalized()
 			# Add upward arc for projectile
-			proj.direction = Vector2(target_dir.x, max(-0.5, target_dir.y)).normalized()
-			proj.rotation = proj.direction.angle()
+			var projectile_direction: Vector2 = Vector2(target_dir.x, max(-0.5, target_dir.y)).normalized()
+			if proj.get("direction") != null:
+				proj.set("direction", projectile_direction)
+			proj.rotation = projectile_direction.angle()
 			get_parent().add_child(proj)

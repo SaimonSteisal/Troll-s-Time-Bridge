@@ -32,6 +32,9 @@ var base_speed_multiplier: float = 1.0
 var base_time_dilation: float = 1.0
 var base_strength_multiplier: float = 1.0
 
+func _get_event_bus() -> Node:
+	return get_node_or_null("/root/EventBus")
+
 func _ready() -> void:
 	_load_buff_resources()
 	_reset_modifiers()
@@ -69,10 +72,7 @@ func _load_buff_resources() -> void:
 	strength_buff.potency = 2.0
 	buff_resources[BuffType.STRENGTH] = strength_buff
 	
-	# Free the temporary instances - we only need their data
-	speed_buff.queue_free()
-	time_slow_buff.queue_free()
-	strength_buff.queue_free()
+	# Temporary resource instances are RefCounted and released automatically.
 
 func _reset_modifiers() -> void:
 	base_speed_multiplier = 1.0
@@ -109,7 +109,9 @@ func add_buff(buff_type: BuffType, duration: float = -1.0, potency: float = -1.0
 	
 	_recalculate_modifiers()
 	buff_added.emit(_buff_type_to_string(buff_type), final_duration)
-	EventBus.buff_added.emit(active_buffs[-1] if existing_index == -1 else active_buffs[existing_index])
+	var event_bus: Node = _get_event_bus()
+	if event_bus and event_bus.has_signal("buff_added"):
+		event_bus.buff_added.emit(active_buffs[-1] if existing_index == -1 else active_buffs[existing_index])
 
 func remove_buff(buff_type: BuffType) -> void:
 	var index = -1
@@ -123,7 +125,9 @@ func remove_buff(buff_type: BuffType) -> void:
 		active_buffs.remove_at(index)
 		_recalculate_modifiers()
 		buff_removed.emit(_buff_type_to_string(removed_buff.buff_type))
-		EventBus.buff_expired.emit(_buff_type_to_string(removed_buff.buff_type))
+		var event_bus: Node = _get_event_bus()
+		if event_bus and event_bus.has_signal("buff_expired"):
+			event_bus.buff_expired.emit(_buff_type_to_string(removed_buff.buff_type))
 		if removed_buff.timer < removed_buff.duration:
 			buff_expired.emit(_buff_type_to_string(removed_buff.buff_type))
 	else:

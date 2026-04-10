@@ -2,7 +2,7 @@
 # Metalist enemy for side-scrolling 2D platformer
 # Ranged enemy that shoots music notes
 
-extends Enemy
+extends "res://Godot/Scenes/Entities/Enemies/Enemy.gd"
 class_name Metalist
 
 @export var projectile_scene: PackedScene = preload("res://Godot/Scenes/Entities/Projectiles/Note.tscn")

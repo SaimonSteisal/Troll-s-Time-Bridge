@@ -2,7 +2,7 @@
 # Thief enemy for side-scrolling 2D platformer
 # Fast melee enemy
 
-extends Enemy
+extends "res://Godot/Scenes/Entities/Enemies/Enemy.gd"
 class_name Thief
 
 func _ready() -> void:

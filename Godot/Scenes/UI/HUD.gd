@@ -1,16 +1,17 @@
 extends CanvasLayer
 
-@onready var hp_value_label: Label = %HPValueLabel
-@onready var goats_value_label: Label = %GoatsValueLabel
-@onready var hp_panel: Panel = %HPPanel
-@onready var goats_panel: Panel = %GoatsPanel
+@onready var hp_fill: ColorRect = %HealthFill
+@onready var hp_label: Label = %HealthLabel
+@onready var goat_label: Label = %GoatLabel
+@onready var floating_layer: Control = %FloatingLayer
+
+var _max_health: int = 100
 
 func _ready() -> void:
-	if EventBus.player_health_changed.is_connected(_on_player_health_changed) == false:
+	if not EventBus.player_health_changed.is_connected(_on_player_health_changed):
 		EventBus.player_health_changed.connect(_on_player_health_changed)
-	if EventBus.goat_collected.is_connected(_on_goat_collected) == false:
+	if not EventBus.goat_collected.is_connected(_on_goat_collected):
 		EventBus.goat_collected.connect(_on_goat_collected)
-
 	_refresh_from_save()
 
 func _exit_tree() -> void:
@@ -20,19 +21,40 @@ func _exit_tree() -> void:
 		EventBus.goat_collected.disconnect(_on_goat_collected)
 
 func _refresh_from_save() -> void:
-	hp_value_label.text = "20 / 20"
-	goats_value_label.text = str(SaveManager.goats_collected)
+	_max_health = int(SaveManager.get_upgrade(&"base_health"))
+	if _max_health <= 0:
+		_max_health = 100
+	_on_player_health_changed(_max_health, _max_health)
+	goat_label.text = str(int(SaveManager.get_meta(&"total_goats")))
 
-func _on_player_health_changed(new_health: int, max_health: int) -> void:
-	hp_value_label.text = "%d / %d" % [new_health, max_health]
-	_pulse_panel(hp_panel)
+func _on_player_health_changed(current_health: int, max_health: int) -> void:
+	_max_health = maxi(max_health, 1)
+	var ratio: float = clampf(float(current_health) / float(_max_health), 0.0, 1.0)
+	hp_fill.scale.x = ratio
+	hp_label.text = "%d / %d" % [current_health, _max_health]
+	_pulse(hp_fill)
 
-func _on_goat_collected(amount: int) -> void:
-	goats_value_label.text = str(amount)
-	_pulse_panel(goats_panel)
+func _on_goat_collected(total_goats: int) -> void:
+	goat_label.text = str(total_goats)
+	_spawn_floating_text("+1 Goat", Color(1.0, 1.0, 1.0, 1.0))
+	_pulse(goat_label)
 
-func _pulse_panel(panel: Panel) -> void:
-	panel.scale = Vector2.ONE
-	var pulse_tween: Tween = create_tween()
-	pulse_tween.tween_property(panel, "scale", Vector2(1.05, 1.05), 0.08)
-	pulse_tween.tween_property(panel, "scale", Vector2.ONE, 0.12)
+func _spawn_floating_text(text: String, tint: Color) -> void:
+	var label: Label = Label.new()
+	label.text = text
+	label.modulate = tint
+	label.position = Vector2(24.0, 72.0)
+	floating_layer.add_child(label)
+	var tween: Tween = create_tween()
+	tween.tween_property(label, "position", label.position + Vector2(0.0, -18.0), 0.4)
+	tween.parallel().tween_property(label, "modulate:a", 0.0, 0.4)
+	tween.finished.connect(func() -> void:
+		if is_instance_valid(label):
+			label.queue_free()
+	)
+
+func _pulse(target: CanvasItem) -> void:
+	target.scale = Vector2.ONE
+	var tween: Tween = create_tween()
+	tween.tween_property(target, "scale", Vector2(1.05, 1.05), 0.09)
+	tween.tween_property(target, "scale", Vector2.ONE, 0.12)

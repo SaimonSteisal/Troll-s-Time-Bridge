@@ -1,48 +1,6 @@
-[gd_scene format=3]
+[gd_scene load_steps=2 format=3]
 
-[ext_resource type="Script" path="res://Godot/Scenes/UI/MainMenu.gd" id="1_menu"]
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_menu_btn"]
-bg_color = Color(0.15, 0.15, 0.15, 0.8)
-corner_radius_top_left = 20
-corner_radius_top_right = 20
-corner_radius_bottom_right = 20
-corner_radius_bottom_left = 20
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.8, 0.8, 0.8, 0.5)
-shadow_color = Color(0, 0, 0, 0.4)
-shadow_size = 4
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_menu_btn_hover"]
-bg_color = Color(0.25, 0.25, 0.25, 0.9)
-corner_radius_top_left = 20
-corner_radius_top_right = 20
-corner_radius_bottom_right = 20
-corner_radius_bottom_left = 20
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(1, 1, 1, 0.8)
-shadow_color = Color(0, 0, 0, 0.5)
-shadow_size = 6
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_menu_btn_pressed"]
-bg_color = Color(0.05, 0.05, 0.05, 0.8)
-corner_radius_top_left = 20
-corner_radius_top_right = 20
-corner_radius_bottom_right = 20
-corner_radius_bottom_left = 20
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.5, 0.5, 0.5, 0.5)
-shadow_color = Color(0, 0, 0, 0.2)
-shadow_size = 2
+[ext_resource type="Script" path="res://Godot/Scenes/UI/MainMenu.gd" id="1_mk58q"]
 
 [node name="MainMenu" type="Control"]
 layout_mode = 3
@@ -51,68 +9,61 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-script = ExtResource("1_menu")
+script = ExtResource("1_mk58q")
 
-[node name="ColorRect" type="ColorRect" parent="."]
+[node name="Background" type="ColorRect" parent="."]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0.0470588, 0.0392157, 0.0352941, 1)
+color = Color(0.07, 0.07, 0.09, 1)
 
-[node name="VBoxContainer" type="VBoxContainer" parent="."]
+[node name="CenterBox" type="VBoxContainer" parent="."]
 layout_mode = 1
 anchors_preset = 8
 anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -250.0
-offset_top = -150.0
-offset_right = 250.0
-offset_bottom = 150.0
+offset_left = -180.0
+offset_top = -140.0
+offset_right = 180.0
+offset_bottom = 140.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_constants/separation = 20
+theme_override_constants/separation = 18
 
-[node name="Label" type="Label" parent="VBoxContainer"]
+[node name="Title" type="Label" parent="CenterBox"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.0627, 0.725, 0.505, 1)
-theme_override_font_sizes/font_size = 64
+theme_override_colors/font_color = Color(0.55, 0.95, 0.55, 1)
+theme_override_font_sizes/font_size = 56
 text = "TROLL'S TIME BRIDGE"
 horizontal_alignment = 1
 
-[node name="PlayButton" type="Button" parent="VBoxContainer"]
-custom_minimum_size = Vector2(200, 60)
+[node name="Subtitle" type="Label" parent="CenterBox"]
 layout_mode = 2
-size_flags_horizontal = 4
-theme_override_styles/normal = SubResource("StyleBoxFlat_menu_btn")
-theme_override_styles/hover = SubResource("StyleBoxFlat_menu_btn_hover")
-theme_override_styles/pressed = SubResource("StyleBoxFlat_menu_btn_pressed")
-theme_override_styles/focus = SubResource("StyleBoxFlat_menu_btn")
-theme_override_colors/font_color = Color(1, 1, 1, 1)
-text = "PLAY"
+theme_override_colors/font_color = Color(0.85, 0.85, 0.92, 1)
+text = "2D Mobile Roguelike Prototype"
+horizontal_alignment = 1
 
-[node name="SettingsButton" type="Button" parent="VBoxContainer"]
-custom_minimum_size = Vector2(200, 60)
+[node name="PlayButton" type="Button" parent="CenterBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(260, 60)
 layout_mode = 2
-size_flags_horizontal = 4
-theme_override_styles/normal = SubResource("StyleBoxFlat_menu_btn")
-theme_override_styles/hover = SubResource("StyleBoxFlat_menu_btn_hover")
-theme_override_styles/pressed = SubResource("StyleBoxFlat_menu_btn_pressed")
-theme_override_styles/focus = SubResource("StyleBoxFlat_menu_btn")
-theme_override_colors/font_color = Color(1, 1, 1, 1)
-text = "SETTINGS"
+text = "Play"
 
-[node name="ExitButton" type="Button" parent="VBoxContainer"]
-custom_minimum_size = Vector2(200, 60)
+[node name="SettingsButton" type="Button" parent="CenterBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(260, 60)
 layout_mode = 2
-size_flags_horizontal = 4
-theme_override_styles/normal = SubResource("StyleBoxFlat_menu_btn")
-theme_override_styles/hover = SubResource("StyleBoxFlat_menu_btn_hover")
-theme_override_styles/pressed = SubResource("StyleBoxFlat_menu_btn_pressed")
-theme_override_styles/focus = SubResource("StyleBoxFlat_menu_btn")
-theme_override_colors/font_color = Color(1, 0.6, 0.6, 1)
-text = "EXIT"
+text = "Settings"
+
+[node name="StatusLabel" type="Label" parent="CenterBox"]
+unique_name_in_owner = true
+layout_mode = 2
+modulate = Color(1, 1, 1, 0)
+theme_override_colors/font_color = Color(1, 0.8, 0.4, 1)
+text = ""
+horizontal_alignment = 1

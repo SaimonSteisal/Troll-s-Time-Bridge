@@ -1,161 +1,86 @@
-[gd_scene load_steps=5 format=3 uid="UID://HUD"]
+[gd_scene load_steps=2 format=3]
 
-[ext_resource type="Script" path="res://Godot/Scripts/UI/HUDController.gd" id="1"]
+[ext_resource type="Script" path="res://Godot/Scenes/UI/HUD.gd" id="1_w06xn"]
 
 [node name="HUD" type="CanvasLayer"]
-margin_left = 0
-margin_top = 0
-margin_right = 0
-margin_bottom = 0
-anchors_preset = 4
-layout_mode = 0
-script = ExtResource("1")
+script = ExtResource("1_w06xn")
 
-[node name="HungerBar" type="TextureProgressBar"]
-name = "HungerBar"
-anchors_preset = 0
-offset_left = 20
-offset_top = 20
-offset_right = 120
-offset_bottom = 50
-size_flags_horizontal = 1
-size_flags_vertical = 1
-texture_progress = SubResource("TextureProgressBar_1")
-texture_under = SubResource("TextureProgressBar_1")
+[node name="RootMargin" type="MarginContainer" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 16.0
+offset_top = 16.0
+offset_right = -16.0
+offset_bottom = -16.0
+grow_horizontal = 2
+grow_vertical = 2
 
-[node name="HungerLabel" type="Label"]
-name = "HungerLabel"
-anchors_preset = 0
-offset_left = 20
-offset_top = 20
-offset_right = 120
-offset_bottom = 50
-align = 2
-valign = 1
-text = "0% Hunger"
+[node name="TopRow" type="HBoxContainer" parent="RootMargin"]
+layout_mode = 2
 
-[node name="CheeseIcon" type="TextureRect"]
-name = "CheeseIcon"
-anchors_preset = 0
-offset_left = 20
-offset_top = 60
-offset_right = 60
-offset_bottom = 100
-stretch_mode = 2
+[node name="HPPanel" type="Panel" parent="RootMargin/TopRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(220, 64)
+layout_mode = 2
 
-[node name="CheeseLabel" type="Label"]
-name = "CheeseLabel"
-anchors_preset = 0
-offset_left = 70
-offset_top = 60
-offset_right = 120
-offset_bottom = 100
-align = 0
-valign = 1
+[node name="HPContent" type="HBoxContainer" parent="RootMargin/TopRow/HPPanel"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 10.0
+offset_top = 8.0
+offset_right = -10.0
+offset_bottom = -8.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="HPTag" type="Label" parent="RootMargin/TopRow/HPPanel/HPContent"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.42, 0.42, 1)
+theme_override_font_sizes/font_size = 26
+text = "HP"
+
+[node name="HPValueLabel" type="Label" parent="RootMargin/TopRow/HPPanel/HPContent"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+horizontal_alignment = 2
+theme_override_font_sizes/font_size = 24
+text = "20 / 20"
+
+[node name="Spacer" type="Control" parent="RootMargin/TopRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="GoatsPanel" type="Panel" parent="RootMargin/TopRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(220, 64)
+layout_mode = 2
+
+[node name="GoatsContent" type="HBoxContainer" parent="RootMargin/TopRow/GoatsPanel"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 10.0
+offset_top = 8.0
+offset_right = -10.0
+offset_bottom = -8.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="GoatTag" type="Label" parent="RootMargin/TopRow/GoatsPanel/GoatsContent"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.55, 1, 0.55, 1)
+theme_override_font_sizes/font_size = 26
+text = "GOATS"
+
+[node name="GoatsValueLabel" type="Label" parent="RootMargin/TopRow/GoatsPanel/GoatsContent"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+horizontal_alignment = 2
+theme_override_font_sizes/font_size = 24
 text = "0"
-
-[node name="GoatsIcon" type="TextureRect"]
-name = "GoatsIcon"
-anchors_preset = 0
-offset_left = 20
-offset_top = 110
-offset_right = 60
-offset_bottom = 150
-stretch_mode = 2
-
-[node name="GoatsLabel" type="Label"]
-name = "GoatsLabel"
-anchors_preset = 0
-offset_left = 70
-offset_top = 110
-offset_right = 120
-offset_bottom = 150
-align = 0
-valign = 1
-text = "0"
-
-[node name="HealthBar" type="TextureProgressBar"]
-name = "HealthBar"
-anchors_preset = 1
-offset_left = -120
-offset_top = 20
-offset_right = -20
-offset_bottom = 50
-size_flags_horizontal = 1
-size_flags_vertical = 1
-texture_progress = SubResource("TextureProgressBar_2")
-texture_under = SubResource("TextureProgressBar_2")
-
-[node name="HealthLabel" type="Label"]
-name = "HealthLabel"
-anchors_preset = 1
-offset_left = -120
-offset_top = 20
-offset_right = -20
-offset_bottom = 50
-align = 2
-valign = 1
-text = "20/20"
-
-[node name="BuffContainer" type="VBoxContainer"]
-name = "BuffContainer"
-anchors_preset = 0
-offset_left = 200
-offset_top = 20
-offset_right = 180
-offset_bottom = 80
-size_flags_horizontal = 1
-size_flags_vertical = 1
-
-[node name="BuffIconTemplate" type="TextureRect"]
-name = "BuffIconTemplate"
-anchors_preset = 0
-offset_left = 0
-offset_top = 0
-offset_right = 40
-offset_bottom = 40
-visible = false
-stretch_mode = 2
-
-[node name="BuffLabelTemplate" type="Label"]
-name = "BuffLabelTemplate"
-anchors_preset = 0
-offset_left = 50
-offset_top = 0
-offset_right = 150
-offset_bottom = 25
-visible = false
-align = 0
-valign = 1
-
-[node name="BridgeProgressBar" type="TextureProgressBar"]
-name = "BridgeProgressBar"
-anchors_preset = 3
-offset_left = -100
-offset_top = -30
-offset_right = -20
-offset_bottom = -10
-size_flags_horizontal = 1
-size_flags_vertical = 1
-texture_progress = SubResource("TextureProgressBar_3")
-texture_under = SubResource("TextureProgressBar_3")
-
-[node name="BridgeLabel" type="Label"]
-name = "BridgeLabel"
-anchors_preset = 3
-offset_left = -120
-offset_top = -30
-offset_right = 0
-offset_bottom = -10
-align = 2
-valign = 1
-text = "0%"
-
-[sub_resource type="Texture" id="TextureProgressBar_1"]
-path = "res://Godot/Resources/UI/Textures/hunger_bar_fill.png"
-
-[sub_resource type="Texture" id="TextureProgressBar_2"]
-path = "res://Godot/Resources/UI/Textures/health_bar_fill.png"
-
-[sub_resource type="Texture" id="TextureProgressBar_3"]
-path = "res://Godot/Resources/UI/Textures/bridge_bar_fill.png"

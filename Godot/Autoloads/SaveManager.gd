@@ -1,5 +1,4 @@
 extends Node
-class_name SaveManager
 
 signal save_loaded(success: bool)
 signal save_written(success: bool)
@@ -37,7 +36,7 @@ var save_data: Dictionary = DEFAULT_SAVE_DATA.duplicate(true)
 
 var goats_collected: int:
 	get:
-		return int(get_meta(&"total_goats"))
+		return int(get_save_data(&"total_goats"))
 
 
 func _ready() -> void:
@@ -48,13 +47,13 @@ func ensure_starter_items() -> void:
 	var unlocked: PackedStringArray = get_unlocked_items()
 	if unlocked.is_empty():
 		unlocked.append("buff_health_tonic")
-		set_meta(&"unlocked_items", unlocked)
+		set_save_data(&"unlocked_items", unlocked)
 		save_progress()
 
-func get_meta(key: StringName) -> Variant:
+func get_save_data(key: StringName) -> Variant:
 	return (save_data["meta"] as Dictionary).get(String(key), null)
 
-func set_meta(key: StringName, value: Variant) -> void:
+func set_save_data(key: StringName, value: Variant) -> void:
 	_set_value("meta", key, value)
 	meta_changed.emit(key, value)
 
@@ -66,8 +65,8 @@ func set_upgrade(key: StringName, value: Variant) -> void:
 	upgrade_changed.emit(key, value)
 
 func add_total_goats(amount: int) -> void:
-	var current: int = int(get_meta(&"total_goats"))
-	set_meta(&"total_goats", maxi(0, current + amount))
+	var current: int = int(get_save_data(&"total_goats"))
+	set_save_data(&"total_goats", maxi(0, current + amount))
 
 func get_unlocked_items() -> PackedStringArray:
 	var meta_dict: Dictionary = save_data["meta"] as Dictionary
@@ -136,7 +135,7 @@ func load_game() -> bool:
 
 	save_data = _validated_save_payload(parsed as Dictionary)
 	if not (save_data["meta"] as Dictionary).has("unlocked_items"):
-		set_meta(&"unlocked_items", PackedStringArray())
+		set_save_data(&"unlocked_items", PackedStringArray())
 	ensure_starter_items()
 	save_loaded.emit(true)
 	return true

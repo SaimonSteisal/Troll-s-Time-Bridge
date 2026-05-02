@@ -17,19 +17,23 @@ func _on_body_entered(body: Node2D):
 		_interact(body)
 
 func _interact(player: Node2D):
-	if GameManager.goats >= cost:
-		GameManager.goats -= cost
+	var current_goats: int = int(SaveManager.get_save_data(&"total_goats"))
+	if current_goats >= cost:
+		SaveManager.set_save_data(&"total_goats", current_goats - cost)
+		GameManager.goats = int(SaveManager.get_save_data(&"total_goats"))
 		
 		var hud = get_tree().root.get_node_or_null("Hub/CanvasLayer/HUD")
 		
 		# Random buff
 		if randf() > 0.5:
-			GameManager.current_hp = min(GameManager.current_hp + 10, GameManager.player_stats.max_hp)
-			GameManager.health_changed.emit(GameManager.current_hp, GameManager.player_stats.max_hp)
+			var max_hp: int = GameManager.player_stats.max_hp
+			GameManager.current_hp = min(GameManager.current_hp + 10, max_hp)
+			GameManager.health_changed.emit(GameManager.current_hp, max_hp)
 			if hud and hud.has_method("show_message"):
 				hud.show_message("Purchased: Healing Potion!")
 		else:
-			player.scale = Vector2.ONE * min(player.scale.x + 0.5, GameManager.player_stats.max_size)
+			var max_size: float = GameManager.player_stats.max_size
+			player.scale = Vector2.ONE * min(player.scale.x + 0.5, max_size)
 			if hud and hud.has_method("show_message"):
 				hud.show_message("Purchased: Growth Elixir!")
 		

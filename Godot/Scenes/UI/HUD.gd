@@ -25,7 +25,7 @@ func _refresh_from_save() -> void:
 	if _max_health <= 0:
 		_max_health = 100
 	_on_player_health_changed(_max_health, _max_health)
-	goat_label.text = str(int(SaveManager.get_meta(&"total_goats")))
+	goat_label.text = str(int(SaveManager.get_save_data(&"total_goats")))
 
 func _on_player_health_changed(current_health: int, max_health: int) -> void:
 	_max_health = maxi(max_health, 1)

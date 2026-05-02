@@ -1,12 +1,16 @@
 extends Node
-class_name GameManager
 
 enum LoopState { BOOT, HUB, RUN, ERA_TRANSITION, DEAD }
+
+class PlayerStats:
+	var max_hp: int = 100
+	var max_size: float = 3.0
 
 signal state_changed(previous: LoopState, current: LoopState)
 signal bridge_progressed(bridges_cleared: int, bridges_required: int)
 signal era_advanced(new_era: int)
 signal goats_changed(current_run_goats: int, total_goats: int)
+signal health_changed(current_health: int, max_health: int)
 
 @export var main_menu_scene: String = "res://Godot/Scenes/UI/MainMenu.tscn"
 @export var hub_scene: String = "res://Godot/Scenes/Levels/Hub.tscn"
@@ -23,6 +27,10 @@ var run_goats_collected: int = 0
 var run_difficulty: float = 1.0
 var difficulty_multiplier: float = 1.0
 var active_loadout: Array[String] = []
+var goats: int = 0
+var current_cheese: int = 0
+var current_hp: int = 100
+var player_stats: PlayerStats = PlayerStats.new()
 
 const LOADOUT_LIBRARY: Dictionary = {
 	"buff_health_tonic": {"base_health": 5.0, "category": "Buff"},
@@ -37,7 +45,8 @@ func _ready() -> void:
 	var scene: Node = get_tree().current_scene
 	if scene != null:
 		_current_scene_path = scene.scene_file_path
-	current_era = int(SaveManager.get_meta(&"current_era"))
+	current_era = int(SaveManager.get_save_data(&"current_era"))
+	goats = int(SaveManager.get_save_data(&"total_goats"))
 	_apply_era_difficulty()
 	_set_state(LoopState.HUB)
 	if not EventBus.player_died.is_connected(_on_player_died):
@@ -80,12 +89,12 @@ func begin_run_from_hub() -> void:
 
 func on_goat_collected(amount: int = 1) -> void:
 	run_goats_collected += maxi(0, amount)
-	var lifetime_goats: int = int(SaveManager.get_meta(&"total_goats")) + maxi(0, amount)
+	var lifetime_goats: int = int(SaveManager.get_save_data(&"total_goats")) + maxi(0, amount)
 	goats_changed.emit(run_goats_collected, lifetime_goats)
 
 func return_to_hub_after_death() -> void:
 	SaveManager.add_total_goats(run_goats_collected)
-	SaveManager.set_meta(&"run_deaths", int(SaveManager.get_meta(&"run_deaths")) + 1)
+	SaveManager.set_save_data(&"run_deaths", int(SaveManager.get_save_data(&"run_deaths")) + 1)
 	SaveManager.save_progress()
 	_set_state(LoopState.DEAD)
 	_change_scene(hub_scene)

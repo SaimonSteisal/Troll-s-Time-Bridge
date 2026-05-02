@@ -143,7 +143,7 @@ func update_buffs(delta: float) -> void:
 func get_active_buff_count() -> int:
 	return active_buffs.size()
 
-func get_active_buff(buff_type: BuffType) -> BuffInstance?:
+func get_active_buff(buff_type: BuffType) -> Variant:
 	for buff in active_buffs:
 		if buff.buff_type == buff_type:
 			return buff

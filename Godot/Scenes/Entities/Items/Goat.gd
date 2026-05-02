@@ -7,7 +7,8 @@ func _ready() -> void:
 	value = 1
 
 func _collect(player: Node2D) -> void:
-	GameManager.goats += value
+	SaveManager.add_total_goats(value)
+	GameManager.goats = int(SaveManager.get_save_data(&"total_goats"))
 	# Emit signal via EventBus for decoupled communication
 	EventBus.goat_collected.emit(GameManager.goats)
 	

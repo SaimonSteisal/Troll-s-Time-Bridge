@@ -83,7 +83,7 @@ func _steal_goat(goat: Node) -> void:
 	SaveManager.add_total_goats(1)
 	SaveManager.save_progress()
 	run_goats_changed.emit(run_goats)
-	EventBus.goat_collected.emit(int(SaveManager.get_meta(&"total_goats")))
+	EventBus.goat_collected.emit(int(SaveManager.get_save_data(&"total_goats")))
 	_show_floating_text("+GOAT", Color(1.0, 1.0, 1.0, 1.0))
 	if is_instance_valid(goat):
 		goat.queue_free()

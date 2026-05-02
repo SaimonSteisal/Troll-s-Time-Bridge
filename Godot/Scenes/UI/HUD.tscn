@@ -1,86 +1,87 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=4 format=3]
 
 [ext_resource type="Script" path="res://Godot/Scenes/UI/HUD.gd" id="1_w06xn"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
+bg_color = Color(0.08, 0.08, 0.11, 0.9)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+shadow_color = Color(0, 0, 0, 0.45)
+shadow_size = 6
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_fill"]
+bg_color = Color(0.2, 0.85, 0.25, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
 
 [node name="HUD" type="CanvasLayer"]
 script = ExtResource("1_w06xn")
 
-[node name="RootMargin" type="MarginContainer" parent="."]
+[node name="Root" type="MarginContainer" parent="."]
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
+offset_left = 14.0
+offset_top = 14.0
+offset_right = -14.0
+offset_bottom = -14.0
+
+[node name="TopBar" type="HBoxContainer" parent="Root"]
+layout_mode = 2
+
+[node name="HealthPanel" type="Panel" parent="Root/TopBar"]
+custom_minimum_size = Vector2(260, 64)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
+
+[node name="HealthLabel" type="Label" parent="Root/TopBar/HealthPanel"]
+unique_name_in_owner = true
+offset_left = 14.0
+offset_top = 8.0
+offset_right = 160.0
+offset_bottom = 30.0
+text = "100 / 100"
+
+[node name="HealthTrack" type="Panel" parent="Root/TopBar/HealthPanel"]
+offset_left = 12.0
+offset_top = 36.0
+offset_right = 248.0
+offset_bottom = 54.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
+
+[node name="HealthFill" type="ColorRect" parent="Root/TopBar/HealthPanel/HealthTrack"]
+unique_name_in_owner = true
+offset_left = 2.0
+offset_top = 2.0
+offset_right = 232.0
+offset_bottom = 16.0
+color = Color(0.2, 0.85, 0.25, 1)
+
+[node name="Spacer" type="Control" parent="Root/TopBar"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="GoatPanel" type="Panel" parent="Root/TopBar"]
+custom_minimum_size = Vector2(170, 64)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
+
+[node name="GoatLabel" type="Label" parent="Root/TopBar/GoatPanel"]
+unique_name_in_owner = true
 offset_left = 16.0
-offset_top = 16.0
-offset_right = -16.0
-offset_bottom = -16.0
-grow_horizontal = 2
-grow_vertical = 2
-
-[node name="TopRow" type="HBoxContainer" parent="RootMargin"]
-layout_mode = 2
-
-[node name="HPPanel" type="Panel" parent="RootMargin/TopRow"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(220, 64)
-layout_mode = 2
-
-[node name="HPContent" type="HBoxContainer" parent="RootMargin/TopRow/HPPanel"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = 10.0
-offset_top = 8.0
-offset_right = -10.0
-offset_bottom = -8.0
-grow_horizontal = 2
-grow_vertical = 2
-
-[node name="HPTag" type="Label" parent="RootMargin/TopRow/HPPanel/HPContent"]
-layout_mode = 2
-theme_override_colors/font_color = Color(1, 0.42, 0.42, 1)
-theme_override_font_sizes/font_size = 26
-text = "HP"
-
-[node name="HPValueLabel" type="Label" parent="RootMargin/TopRow/HPPanel/HPContent"]
-unique_name_in_owner = true
-layout_mode = 2
-size_flags_horizontal = 3
-horizontal_alignment = 2
-theme_override_font_sizes/font_size = 24
-text = "20 / 20"
-
-[node name="Spacer" type="Control" parent="RootMargin/TopRow"]
-layout_mode = 2
-size_flags_horizontal = 3
-
-[node name="GoatsPanel" type="Panel" parent="RootMargin/TopRow"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(220, 64)
-layout_mode = 2
-
-[node name="GoatsContent" type="HBoxContainer" parent="RootMargin/TopRow/GoatsPanel"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = 10.0
-offset_top = 8.0
-offset_right = -10.0
-offset_bottom = -8.0
-grow_horizontal = 2
-grow_vertical = 2
-
-[node name="GoatTag" type="Label" parent="RootMargin/TopRow/GoatsPanel/GoatsContent"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.55, 1, 0.55, 1)
-theme_override_font_sizes/font_size = 26
-text = "GOATS"
-
-[node name="GoatsValueLabel" type="Label" parent="RootMargin/TopRow/GoatsPanel/GoatsContent"]
-unique_name_in_owner = true
-layout_mode = 2
-size_flags_horizontal = 3
-horizontal_alignment = 2
-theme_override_font_sizes/font_size = 24
+offset_top = 18.0
+offset_right = 150.0
+offset_bottom = 48.0
 text = "0"
+horizontal_alignment = 1
+
+[node name="FloatingLayer" type="Control" parent="."]
+unique_name_in_owner = true
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2

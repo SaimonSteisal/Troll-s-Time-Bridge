@@ -2,7 +2,7 @@
 # Peasant enemy for side-scrolling 2D platformer
 # Basic melee enemy
 
-extends Enemy
+extends "res://Godot/Scenes/Entities/Enemies/Enemy.gd"
 class_name Peasant
 
 func _ready() -> void:

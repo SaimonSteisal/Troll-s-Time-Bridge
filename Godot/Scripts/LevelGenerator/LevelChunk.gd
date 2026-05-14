@@ -63,23 +63,20 @@ func _create_ground_segment(x: float, y: float, width: float, height: float) -> 
 	var ground = StaticBody2D.new()
 	ground.name = "Ground"
 	ground.position = Vector2(x + width / 2, y + height / 2)
-	
+
 	var collision = CollisionShape2D.new()
 	var shape = RectangleShape2D.new()
 	shape.size = Vector2(width, height)
 	collision.shape = shape
 	ground.add_child(collision)
-	
+
 	var sprite = Sprite2D.new()
 	sprite.modulate = Color(0.4, 0.3, 0.2)
-	var texture = preload("res://Godot/Resources/Tiles/GroundTile.png")
-	if texture:
+	var texture: Texture2D = _load_texture_safe("res://Godot/Resources/Tiles/GroundTile.png")
+	if texture != null:
 		sprite.texture = texture
-	else:
-		var placeholder = RectangleShape2D.new()
-		placeholder.size = Vector2(32, 32)
-		ground.add_child(sprite)
-	
+	ground.add_child(sprite)
+
 	collision_container.add_child(ground)
 
 func _create_floating_platforms_basic() -> void:
@@ -209,3 +206,13 @@ func cleanup() -> void:
 	
 	for child in get_children():
 		child.queue_free()
+
+
+func _load_texture_safe(path: String) -> Texture2D:
+	var local_path: String = path.replace("res://", "")
+	if FileAccess.file_exists(local_path):
+		var resource: Resource = load(path)
+		if resource is Texture2D:
+			return resource as Texture2D
+	push_warning("LevelChunk: Missing texture at %s" % path)
+	return null

@@ -2,7 +2,7 @@
 # Knight enemy for side-scrolling 2D platformer
 # Slow but tanky melee enemy
 
-extends Enemy
+extends "res://Godot/Scenes/Entities/Enemies/Enemy.gd"
 class_name Knight
 
 func _ready():

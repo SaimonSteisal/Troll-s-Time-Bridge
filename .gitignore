@@ -1,32 +1,75 @@
 ```
-# Godot specific ignores
-.addons/
-.import/
-bin/
-.autosave/
-
-# Build artifacts
+# Godot-specific ignores
 *.import
-*.remap
+*.uid
+export_presets.cfg
+.godot/
 
-# Temporary files
+# Compiled and build artifacts
+*.pyc
+__pycache__/
+*.o
+*.obj
+*.out
+*.exe
+*.dll
+*.so
+*.a
+
+# Dependencies
+.venv/
+venv/
+node_modules/
+target/
+.gradle/
+.mypy_cache/
+.pytest_cache/
+dist/
+build/
+
+# Logs and temp files
+*.log
 *.tmp
-*.backup
-
-# Editor files
-.vscode/
-.idea/
 *.swp
 *.swo
 
-# Logs
-*.log
+# Environment
+.env
+.env.local
+.env.*
 
-# Compressed archives
+# Editors
+.vscode/
+.idea/
+
+# System files
+.DS_Store
+Thumbs.db
+coverage/
+htmlcov/
+.coverage
+
+# Compressed files
 *.zip
-*.rar
-*.7z
-*.tar
 *.gz
+*.tar
+*.tgz
 *.bz2
+*.xz
+*.7z
+*.rar
+*.zst
+*.lz4
+*.lzh
+*.cab
+*.arj
+*.rpm
+*.deb
+*.Z
+*.lz
+*.lzo
+*.tar.gz
+*.tar.bz2
+*.tar.xz
+*.tar.zst
 ```
